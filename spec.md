@@ -60,12 +60,15 @@ It does not protect against:
 A key MUST be exactly 256 bits; any other length is refused. The library MUST
 be able to generate a key from the operating system's random source, and to
 write and read a key in a single text form. Each key has exactly one text form,
-and any other text is refused.
+and any other text is refused. If the random source fails, an error MUST be
+reported and no key is returned.
 
 - AC-1.1: **Given** a generated key, **when** it is written as text and read
   back, **then** the same key is obtained.
 - AC-1.2: **Given** a key that is too short, too long or not in the text form,
   **when** it is read, **then** it is refused.
+- AC-1.3: **Given** a random source that fails, **when** a key is generated,
+  **then** an error is reported and no key is returned.
 
 ### FR-2: Keyring
 
@@ -88,9 +91,11 @@ source MUST be reported as an error.
 Each encryption MUST use a new nonce, taken entirely from the operating system's
 random source. The caller can neither supply nor influence it.
 
-A plaintext MUST NOT exceed 1 MiB (1,048,576 bytes), whatever the algorithm. A
-longer one is refused with its own error. A major release MAY raise this limit.
-No release may lower it.
+The library sets no plaintext size limit of its own. A plaintext longer than the
+algorithm can safely encrypt in one message (about 256 GiB for
+XChaCha20-Poly1305) is refused with its own error. The API documentation MUST
+say that the plaintext and the ciphertext are held entirely in memory, and tell
+the caller to limit the size of untrusted data before passing it.
 
 - AC-3.1: **Given** B as the current key and A as a decryption-only key,
   **when** data is encrypted, **then** a keyring holding only B decrypts it and
@@ -100,8 +105,8 @@ No release may lower it.
 - AC-3.3: **Given** a random source that fails, **when** data is encrypted or
   re-encrypted, **then** an error is reported and no ciphertext is returned.
   Only the library's own tests can replace the random source.
-- AC-3.4: **Given** a plaintext of 1 MiB and one that is a byte longer, **when**
-  they are encrypted, **then** the first succeeds and the second is refused.
+- AC-3.4: **Given** a plaintext of 16 MiB, **when** it is encrypted then
+  decrypted, **then** the same plaintext is obtained.
 
 ### FR-4: Decryption
 
@@ -128,7 +133,8 @@ byte for byte, without Unicode normalisation.
 The usage MUST be 1 to 255 bytes long. The record identifier, if present, MUST
 be 1 to 1,024 bytes long: an empty one is refused, not treated as absent. An
 invalid context is refused with its own error when it is built, before any
-encryption or decryption. A major release MAY raise these limits. No release may
+encryption or decryption. These limits belong to the format version: raising
+them requires a new format version, written only as FR-9 allows. No release may
 lower them.
 
 - AC-5.1: **Given** a ciphertext made for one usage, **when** it is decrypted
@@ -154,9 +160,10 @@ Decryption MUST distinguish these errors, and report the first that applies:
 5. failed authentication, without telling altered data from a wrong context;
 6. a plaintext that is not valid text, when a string was requested.
 
-Data that is not in the text form, or is too short to state its version and
-algorithm, is malformed. So is a ciphertext too long for the plaintext limit of
-FR-3.
+Text that is not in the text form is malformed, whatever version it seems to
+state. The order above applies once the text is decoded. Data too short to state
+its version and algorithm is malformed. So is a ciphertext longer than its
+algorithm can produce.
 
 An unknown key, version or algorithm may be temporary during a deployment,
 whereas failed authentication is not: the caller needs the difference to decide
@@ -170,6 +177,16 @@ API documentation MUST say so, and tell the caller to limit retries.
   **when** it is decrypted, **then** the error is failed authentication.
 - AC-6.3: **Given** a ciphertext with both an unknown algorithm and an unknown
   key, **when** it is decrypted, **then** the error is an unsupported algorithm.
+- AC-6.4: **Given** a ciphertext with both an unsupported version and an unknown
+  algorithm, **when** it is decrypted, **then** the error is an unsupported
+  version.
+- AC-6.5: **Given** a ciphertext with both a malformed length and an unknown
+  key, **when** it is decrypted, **then** the error is malformed data.
+- AC-6.6: **Given** a ciphertext a byte shorter than that of an empty plaintext,
+  **when** it is decrypted, **then** the error is malformed data.
+- AC-6.7: **Given** encrypted bytes that are not valid text, **when** they are
+  decrypted as a string, **then** the error is invalid text, and neither its
+  message nor its debug output contains the plaintext.
 
 ### FR-7: Key identification
 
@@ -177,6 +194,8 @@ The format version, algorithm and key ID of a ciphertext MUST be readable
 without any key, and the key IDs of a keyring MUST be readable, so that an
 application can find the data still using a given version, algorithm or key.
 What is read from a ciphertext is not authenticated until decryption succeeds.
+The format version is readable even if it is unsupported. In a supported
+version, the key ID is readable even if the algorithm is unsupported.
 
 A key ID MUST NOT reveal anything usable about its key. It MUST be 128 bits long
 and derived from the key as described in FR-11.
@@ -208,16 +227,33 @@ Each ciphertext MUST carry its format version, an identifier of its algorithm
 and its key ID. All three MUST be authenticated together with the context, in an
 unambiguous encoding.
 
+The text form of ciphertexts, and the position and encoding of the format
+version, MUST be the same in every version. Within a version, the position and
+encoding of the algorithm identifier and of the key ID MUST NOT depend on the
+algorithm.
+
 A release MUST decrypt every version and algorithm published before it, unless
-the removal of one was announced at least one major release earlier, or a
-published vulnerability makes it unsafe.
+the removal of one was announced at least one major release earlier.
 
 The format version written, and the default algorithm, MUST change only in a
-major release, and only to ones that the previous major release can decrypt.
+major release, and only to ones that the last release of the previous major
+version can decrypt. The release notes MUST tell the caller to deploy that
+release everywhere first.
+
+There are two exceptions if a published vulnerability makes a version or an
+algorithm unsafe. Any release MAY stop encrypting with it, and change the
+version written or the default algorithm. A major release MAY stop decrypting it
+without earlier notice, and its release notes MUST explain how to re-encrypt the
+data first.
 
 - AC-9.1: **Given** the published test vectors of every supported version and
-  algorithm, **when** they are decrypted, **then** each gives its expected
+  algorithm, computed with an independent implementation of the documented
+  format, **when** they are decrypted, **then** each gives its expected
   plaintext.
+- AC-9.2: **Given** test vectors whose authenticated data omits or changes the
+  format version, the algorithm or the key ID, while the ciphertext states
+  supported values and a known key, **when** they are decrypted, **then** the
+  error is failed authentication.
 
 ### FR-10: Re-encryption
 
@@ -225,8 +261,9 @@ The library MUST be able to turn a ciphertext, given its context, into a new
 ciphertext of the same plaintext, under the current key and the same context.
 The input is decrypted as in FR-4 and the result is encrypted as in FR-3, even
 if the input already uses the current key. The plaintext MUST NOT be returned
-to the caller. Failures are those of FR-6, except invalid text, and a failure of
-the random source.
+to the caller. Failures are those of FR-6, except invalid text, a failure of the
+random source, a plaintext too long for the algorithm of the keyring, and a
+context too long for the format version written.
 
 The API documentation MUST warn the caller that re-encryption does not repair a
 key compromise (see section 4). It MUST also tell the caller to replace the
@@ -284,15 +321,15 @@ one for the key ID. A subkey is 256 bits long.
 - NFR-2: With every supported algorithm, the number of encryptions under one key
   needs no tracking by the caller: after 2^64 encryptions, the probability of a
   repeated nonce is at most 2^-32.
-- NFR-3: No error, debug output or log contains a key, a plaintext, a
-  ciphertext or a context. The format version, algorithm and key ID of a
-  ciphertext are allowed.
+- NFR-3: No error, debug output or log contains a key, a secret value derived
+  from one, a plaintext, a ciphertext or a context. The format version,
+  algorithm and key ID of a ciphertext are allowed.
 - NFR-4: Keys, every value derived from them except key IDs, and plaintexts held
   by the library are erased from memory when no longer used, except copies it
   does not control.
 - NFR-5: No input causes a panic, whatever its content or length.
-- NFR-6: Authentication checks and key decoding take a time independent of the
-  secret values.
+- NFR-6: Authentication checks, key encoding and key decoding take a time
+  independent of the secret values.
 - NFR-7: No option weakens the encryption or skips authentication.
 
 ## 7. Quality requirements
