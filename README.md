@@ -5,8 +5,9 @@
 A Rust library that encrypts secrets before an application stores them, and
 decrypts them when it reads them back.
 
-> **Status: in development.** Nothing is published yet. The API, the
-> specification and the ciphertext format can still change.
+> **Status: early.** The API can still change before version 1.0. Version 1 of
+> the ciphertext format is final. The library has had no independent security
+> audit.
 
 ## Goals
 
@@ -22,6 +23,12 @@ Trousseau does not store keys, derive them from passwords or hash passwords. The
 [specification](spec.md) gives the full scope, the threat model and the
 requirements. The [ciphertext format](format.md) describes every byte, with test
 vectors for other implementations.
+
+## Installation
+
+```sh
+cargo add trousseau
+```
 
 ## Example
 
@@ -55,8 +62,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-Before rotating keys on several running instances, read the steps in the crate
-documentation, which `cargo doc --open` shows.
+Before rotating keys on several running instances, read the steps in the
+[crate documentation](https://docs.rs/trousseau).
 
 ## Development
 

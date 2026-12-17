@@ -4,8 +4,7 @@ This document describes format version 1 byte by byte, so that another
 implementation can read and write it (FR-9). [The specification](spec.md) gives
 the requirements, the terms and the threat model.
 
-> **Status: draft.** Nothing is published yet, so everything here can still
-> change. Once version 1 is published, it never changes.
+> **Status: final.** Version 1 never changes. New algorithms can be added to it.
 
 MUST, MUST NOT and MAY are to be interpreted as described in RFC 2119 and RFC
 8174.
@@ -259,8 +258,8 @@ They were computed without any code of this library, by a separate Python
 implementation. Its derivations match the Python package `cryptography`, and its
 encryption matches both that package and libsodium.
 
-Once version 1 is published, the existing values never change. New vectors can be
-added to the file, and the subkeys of a new algorithm to `keys`.
+The existing values never change. New vectors can be added to the file, and the
+subkeys of a new algorithm to `keys`.
 
 | List | Content | Expected result |
 |---|---|---|

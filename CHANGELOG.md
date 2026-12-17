@@ -10,9 +10,9 @@ Each release also states any change to:
 - the ciphertext format version written, or the default algorithm;
 - the format versions and algorithms that can be decrypted.
 
-## Unreleased
+## 0.1.0 - 2026-12-17
 
-Nothing is published yet.
+First release.
 
 ### Added
 
@@ -23,8 +23,7 @@ Nothing is published yet.
 - Key generation, and a text form for keys.
 - Key IDs, and reading the format version, algorithm and key ID of a ciphertext
   without a key.
-- Version 1 of the [ciphertext format](format.md), still a draft, with test
-  vectors.
+- Version 1 of the [ciphertext format](format.md), with test vectors.
 
 ### Compatibility
 

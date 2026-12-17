@@ -1,6 +1,6 @@
 # Security policy
 
-Trousseau is in development. It has had no independent security audit.
+Trousseau has had no independent security audit.
 
 ## Reporting a vulnerability
 
@@ -29,8 +29,7 @@ security advisory, which credits you unless you prefer otherwise.
 
 ## Supported versions
 
-Nothing is published yet, so fixes are made only on the `main` branch. After the
-first release, only the latest release will receive security fixes.
+Only the latest release receives security fixes.
 
 The [specification](spec.md#fr-9-format-stability) says what happens to stored
 data if a ciphertext format version or an algorithm becomes unsafe.

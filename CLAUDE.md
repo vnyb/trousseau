@@ -2,12 +2,12 @@
 
 Rust library crate that encrypts secrets before an application stores them.
 
-- `spec.md` says what to build. It is a draft: it may change, and some choices
-  are still open.
+- `spec.md` says what to build. It may change, and some choices are still
+  open.
 - `format.md` describes the ciphertext format byte by byte. Its test vectors are
-  in `test-vectors/`. It is a draft until the first release.
-- `src/` holds the crate and `tests/` the tests of its public API. Nothing is
-  published yet.
+  in `test-vectors/`. Version 1 is final: never change it, nor the existing
+  values of its vectors.
+- `src/` holds the crate and `tests/` the tests of its public API.
 
 ## Working with the spec
 
