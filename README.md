@@ -1,3 +1,5 @@
+<img src="assets/logo/logo-banner.svg" alt="Trousseau logo" width="400">
+
 # Trousseau
 
 A Rust library that encrypts secrets before an application stores them, and
