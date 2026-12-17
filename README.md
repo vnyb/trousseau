@@ -5,8 +5,8 @@
 A Rust library that encrypts secrets before an application stores them, and
 decrypts them when it reads them back.
 
-> **Status: design stage.** There is no code yet, and the specification is a
-> draft.
+> **Status: in development.** Nothing is published yet. The API, the
+> specification and the ciphertext format can still change.
 
 ## Goals
 
@@ -32,4 +32,4 @@ conventions are in [CLAUDE.md](CLAUDE.md).
 
 ## Licence
 
-`MIT OR Apache-2.0`, at your option.
+[MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.

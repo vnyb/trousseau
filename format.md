@@ -140,7 +140,12 @@ here. From a 32-byte subkey and a 24-byte nonce:
    nonce, the authenticated data and the plaintext.
 
 The nonce MUST be 24 bytes from the operating system's random source, new for
-each encryption (FR-3). A plaintext can be at most 274,877,906,880 bytes long.
+each encryption (FR-3).
+
+A plaintext can be at most 274,877,906,816 bytes long. This is 64 bytes less
+than RFC 8439 allows, because some libraries cannot reach its last block. An
+implementation MAY refuse shorter data that its platform cannot hold, such as
+1 GiB on a 32-bit system.
 
 HChaCha20 runs the 20 rounds of the ChaCha20 block function (RFC 8439, section
 2.3) on a state of 16 little-endian 32-bit words:
@@ -178,7 +183,7 @@ FR-6.
 2. If there are fewer than 2 bytes: malformed data.
 3. If the format version is not supported: unsupported format version.
 4. If the algorithm identifier is not supported: unsupported algorithm.
-5. If there are fewer than 58 bytes, or more than 274,877,906,938: malformed
+5. If there are fewer than 58 bytes, or more than 274,877,906,874: malformed
    data.
 6. If no key of the keyring has the key ID: unknown key.
 7. Decrypt with the subkey of that key for that algorithm. If the tag is wrong:

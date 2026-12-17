@@ -6,8 +6,8 @@ Rust library crate that encrypts secrets before an application stores them.
   are still open.
 - `format.md` describes the ciphertext format byte by byte. Its test vectors are
   in `test-vectors/`. It is a draft until the first release.
-- There is no code yet. Do not create the crate or implement anything until
-  asked.
+- `src/` holds the crate and `tests/` the tests of its public API. Nothing is
+  published yet.
 
 ## Working with the spec
 
@@ -19,7 +19,7 @@ Rust library crate that encrypts secrets before an application stores them.
 
 ## Commands
 
-They apply once `Cargo.toml` exists. All must pass before work is called done.
+All must pass before work is called done.
 
 ```sh
 cargo fmt --all --check
