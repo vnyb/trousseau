@@ -210,7 +210,7 @@ fn invalid_contexts_are_refused() {
             "usage-empty" => ContextError::EmptyUsage,
             "usage-256-bytes" | "usage-128-two-byte-characters" => ContextError::UsageTooLong,
             "record-empty" => ContextError::EmptyRecord,
-            "record-1025-bytes" => ContextError::RecordTooLong,
+            "record-1025-bytes" | "record-513-two-byte-characters" => ContextError::RecordTooLong,
             other => panic!("unknown vector {other}"),
         };
         assert_eq!(error, expected, "{}", vector.id);

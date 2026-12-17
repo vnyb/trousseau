@@ -163,7 +163,8 @@ Decryption MUST distinguish these errors, and report the first that applies:
 Text that is not in the text form is malformed, whatever version it seems to
 state. The order above applies once the text is decoded. Data too short to state
 its version and algorithm is malformed. So is a ciphertext longer than its
-algorithm can produce.
+algorithm can produce. An implementation MAY report data that its platform
+cannot hold as malformed, whatever its version.
 
 An unknown key, version or algorithm may be temporary during a deployment,
 whereas failed authentication is not: the caller needs the difference to decide

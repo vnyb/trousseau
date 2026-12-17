@@ -7,7 +7,8 @@ the requirements, the terms and the threat model.
 > **Status: draft.** Nothing is published yet, so everything here can still
 > change. Once version 1 is published, it never changes.
 
-MUST, MUST NOT and MAY have the same meaning as in the specification.
+MUST, MUST NOT and MAY are to be interpreted as described in RFC 2119 and RFC
+8174.
 
 ## Conventions
 
@@ -53,14 +54,17 @@ A reader MUST refuse as malformed:
 |---|---|
 | `0x00` | Never assigned |
 | `0x01` | This document |
+| `0xff` | Never assigned |
 
 | Algorithm identifier | Algorithm | `info` of the subkey |
 |---|---|---|
 | `0x00` | Never assigned | None |
 | `0x01` | XChaCha20-Poly1305 | `"trousseau/subkey/xchacha20-poly1305"` |
+| `0xff` | Never assigned | None |
 
-All other values are unassigned and unsupported. The identifier of a removed
-version or algorithm MUST NOT be used again.
+All other values are unassigned and unsupported. The test vectors use `0xff` as
+the unknown value, so that they stay correct when others are assigned. The
+identifier of a removed version or algorithm MUST NOT be used again.
 
 ## Keys
 
@@ -68,7 +72,7 @@ version or algorithm MUST NOT be used again.
 
 The text form of a key is `trousseau_key_` followed by the 32 bytes of the key
 in base64url without padding. It is always 57 characters long: 14 for the prefix
-and 43 for the key.
+and 43 for the key. Any other text MUST be refused (FR-1).
 
 The decoding rules are those of the [text form](#text-form) of ciphertexts. The
 prefix is case-sensitive. Its purpose is to let people and secret scanners
@@ -105,7 +109,9 @@ as in an error, it is written as 32 lowercase hexadecimal digits.
 | Record identifier | Absent, or 1 to 1,024 | Raw bytes, UTF-8 if it is text |
 
 A part outside these limits MUST be refused. An empty record identifier is not
-an absent one. Nothing is normalised, trimmed or changed in case.
+an absent one. Nothing is normalised, trimmed or changed in case. Text that
+cannot be encoded in UTF-8, such as a lone surrogate in a JavaScript string,
+MUST be refused, never replaced: two contexts would become the same.
 
 ## Authenticated data
 
@@ -145,7 +151,9 @@ each encryption (FR-3).
 A plaintext can be at most 274,877,906,816 bytes long. This is 64 bytes less
 than RFC 8439 allows, because some libraries cannot reach its last block. An
 implementation MAY refuse shorter data that its platform cannot hold, such as
-1 GiB on a 32-bit system.
+1 GiB on a 32-bit system. The error is then a plaintext that is too long, or
+malformed data for a ciphertext, whatever its version. Such a ciphertext can
+still be valid on another platform.
 
 HChaCha20 runs the 20 rounds of the ChaCha20 block function (RFC 8439, section
 2.3) on a state of 16 little-endian 32-bit words:
@@ -189,6 +197,8 @@ FR-6.
 7. Decrypt with the subkey of that key for that algorithm. If the tag is wrong:
    failed authentication. No plaintext is returned.
 8. If a string was requested and the plaintext is not valid UTF-8: invalid text.
+   Otherwise the string is the plaintext unchanged, even if it starts with a byte
+   order mark.
 
 The limits of step 5 are those of XChaCha20-Poly1305. Another algorithm has its
 own.
@@ -249,6 +259,9 @@ They were computed without any code of this library, by a separate Python
 implementation. Its derivations match the Python package `cryptography`, and its
 encryption matches both that package and libsodium.
 
+Once version 1 is published, the existing values never change. New vectors can be
+added to the file, and the subkeys of a new algorithm to `keys`.
+
 | List | Content | Expected result |
 |---|---|---|
 | `keys` | Keys, with their text form, key ID and subkeys | The same derived values (AC-11.4) |
@@ -260,7 +273,7 @@ encryption matches both that package and libsodium.
 
 - `key`, `key_id`, `subkeys`, `nonce`, `plaintext`, `bytes` and
   `authenticated_data` are in hexadecimal. In `valid`, `key` is the name of a
-  key in `keys`.
+  key in `keys`. A `valid` plaintext in UTF-8 can also be read as a string.
 - `usage` and `record` are text. A `record` of `null` is absent.
 - A vector of `invalid` or `headers` has either `bytes`, for the binary form, or
   `text`.
@@ -268,7 +281,20 @@ encryption matches both that package and libsodium.
   requested as bytes or as a string.
 - `authenticated_data` is the wrong authenticated data used to make an `invalid`
   vector. A correct reader computes other data, and so refuses it.
+- `raw-key-used` was encrypted with the key itself in place of the subkey.
+  `context-boundary-moved` was encrypted for usage `ab` and record `c`.
 - `key_id` in an `invalid` vector is the one that the unknown key error states.
+
+The names in `error` stand for the errors of FR-6:
+
+| Name | Error |
+|---|---|
+| `unsupported-version` | Unsupported format version |
+| `unsupported-algorithm` | Unsupported algorithm |
+| `malformed` | Malformed data |
+| `unknown-key` | Unknown key |
+| `authentication` | Failed authentication |
+| `invalid-text` | Invalid text |
 
 Applications cannot choose a nonce (FR-3). Only the library's own tests can use
 the `valid` vectors to check encryption.
@@ -279,7 +305,7 @@ A new algorithm needs, in this document:
 
 - an unassigned identifier and its own `info`;
 - the layout after the header, and the longest plaintext;
-- test vectors, including some to refuse.
+- test vectors, including some to refuse, and its subkey for each key of `keys`.
 
 It MUST meet NFR-1 and NFR-2. It does not change the format version.
 

@@ -176,6 +176,19 @@
       "text": "AQHuyAAw3rwppUnWhBwcqhbNODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5PAvhTiydbh9wvpoB6VXSO8Ws"
     },
     {
+      "id": "byte-order-mark",
+      "key": "a",
+      "keyring": [
+        "a"
+      ],
+      "usage": "test",
+      "record": null,
+      "nonce": "505152535455565758595a5b5c5d5e5f6061626364656667",
+      "plaintext": "efbbbf78",
+      "bytes": "0101eec80030debc29a549d6841c1caa16cd505152535455565758595a5b5c5d5e5f60616263646566678314e442de40fc4aa615025c3642821f23f013c7",
+      "text": "AQHuyAAw3rwppUnWhBwcqhbNUFFSU1RVVldYWVpbXF1eX2BhYmNkZWZngxTkQt5A_EqmFQJcNkKCHyPwE8c"
+    },
+    {
       "id": "long",
       "key": "c",
       "keyring": [
@@ -246,6 +259,39 @@
       "text": "AQHuyAAw3rwppUnWhBwcqhbNQEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXhnKRQDt-GmvQqabMh6GkP"
     },
     {
+      "id": "text-dangling-character",
+      "error": "malformed",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "text": "AQHuyAAw3rwppUnWhBwcqhbNWFlaW1xdXl9gYWJjZGVmZ2hpamtsbW5v8Kz2gS20DeGCVf6lBtzIXywtVV0wtCAFu_Eu509K2BUkA"
+    },
+    {
+      "id": "text-leading-space",
+      "error": "malformed",
+      "keyring": [
+        "a"
+      ],
+      "usage": "test",
+      "record": null,
+      "read_as": "bytes",
+      "text": " AQHuyAAw3rwppUnWhBwcqhbNQEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXhnKRQDt-GmvQqabMh6GkPQ"
+    },
+    {
+      "id": "text-trailing-space",
+      "error": "malformed",
+      "keyring": [
+        "a"
+      ],
+      "usage": "test",
+      "record": null,
+      "read_as": "bytes",
+      "text": "AQHuyAAw3rwppUnWhBwcqhbNQEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXhnKRQDt-GmvQqabMh6GkPQ "
+    },
+    {
       "id": "text-line-break",
       "error": "malformed",
       "keyring": [
@@ -276,7 +322,7 @@
       "usage": "test",
       "record": null,
       "read_as": "bytes",
-      "text": "AgHuyAAw3rwppUnWhBwcqhbNQEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXhnKRQDt-GmvQqabMh6GkP!"
+      "text": "_wHuyAAw3rwppUnWhBwcqhbNQEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXhnKRQDt-GmvQqabMh6GkP!"
     },
     {
       "id": "no-data",
@@ -309,7 +355,7 @@
       "usage": "api-token",
       "record": "user-42",
       "read_as": "bytes",
-      "bytes": "02"
+      "bytes": "ff"
     },
     {
       "id": "version-zero",
@@ -323,7 +369,7 @@
       "bytes": "0001eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6ff0acf6812db40de18255fea506dcc85f2c2d555d30b42005bbf12ee74f4ad81524"
     },
     {
-      "id": "version-two",
+      "id": "version-unknown",
       "error": "unsupported-version",
       "keyring": [
         "a"
@@ -331,10 +377,10 @@
       "usage": "api-token",
       "record": "user-42",
       "read_as": "bytes",
-      "bytes": "0201eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6ff0acf6812db40de18255fea506dcc85f2c2d555d30b42005bbf12ee74f4ad81524"
+      "bytes": "ff01eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6ff0acf6812db40de18255fea506dcc85f2c2d555d30b42005bbf12ee74f4ad81524"
     },
     {
-      "id": "version-two-unknown-algorithm",
+      "id": "version-and-algorithm-unknown",
       "error": "unsupported-version",
       "keyring": [
         "a"
@@ -342,7 +388,18 @@
       "usage": "api-token",
       "record": "user-42",
       "read_as": "bytes",
-      "bytes": "02ffeec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6ff0acf6812db40de18255fea506dcc85f2c2d555d30b42005bbf12ee74f4ad81524"
+      "bytes": "ffffeec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6ff0acf6812db40de18255fea506dcc85f2c2d555d30b42005bbf12ee74f4ad81524"
+    },
+    {
+      "id": "version-unknown-and-too-short",
+      "error": "unsupported-version",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "ff01"
     },
     {
       "id": "algorithm-zero",
@@ -732,6 +789,14 @@
       "text": "trousseau_key_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh9"
     },
     {
+      "id": "leading-space",
+      "text": " trousseau_key_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+    },
+    {
+      "id": "trailing-space",
+      "text": "trousseau_key_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8 "
+    },
+    {
       "id": "line-break",
       "text": "trousseau_key_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8\n"
     },
@@ -765,6 +830,11 @@
       "id": "record-1025-bytes",
       "usage": "test",
       "record": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+    },
+    {
+      "id": "record-513-two-byte-characters",
+      "usage": "test",
+      "record": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
     }
   ],
   "headers": [
@@ -805,9 +875,20 @@
       }
     },
     {
-      "id": "version-two",
-      "bytes": "0201eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6ff0acf6812db40de18255fea506dcc85f2c2d555d30b42005bbf12ee74f4ad81524",
-      "format_version": 2,
+      "id": "version-unknown",
+      "bytes": "ff01eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6ff0acf6812db40de18255fea506dcc85f2c2d555d30b42005bbf12ee74f4ad81524",
+      "format_version": 255,
+      "algorithm": {
+        "error": "unsupported-version"
+      },
+      "key_id": {
+        "error": "unsupported-version"
+      }
+    },
+    {
+      "id": "version-unknown-and-too-short",
+      "bytes": "ff01",
+      "format_version": 255,
       "algorithm": {
         "error": "unsupported-version"
       },
