@@ -1,0 +1,841 @@
+{
+  "format_version": 1,
+  "keys": [
+    {
+      "name": "a",
+      "key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "text": "trousseau_key_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "key_id": "eec80030debc29a549d6841c1caa16cd",
+      "subkeys": {
+        "xchacha20-poly1305": "1c92694d5adf60a8ae2df9e4dffdbf8023e5121e7ce8d5fcf25c5768d4b0881e"
+      }
+    },
+    {
+      "name": "b",
+      "key": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+      "text": "trousseau_key_ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8",
+      "key_id": "52259e256a4265b601cda795bcc37c8a",
+      "subkeys": {
+        "xchacha20-poly1305": "1c83a1d66cea1d2eb1ff3af06c3891b02ec7245e4cfb148f4961f02e7b9ca7e0"
+      }
+    },
+    {
+      "name": "c",
+      "key": "fbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbfffbff",
+      "text": "trousseau_key_-__7__v_-__7__v_-__7__v_-__7__v_-__7__v_-_8",
+      "key_id": "905e5b74bfa115365e9a69e102f3da17",
+      "subkeys": {
+        "xchacha20-poly1305": "d9136fa988095fcc38824e869bf631b4a34f1ea808e04ab9c8a3fe638795c030"
+      }
+    }
+  ],
+  "valid": [
+    {
+      "id": "empty",
+      "key": "a",
+      "keyring": [
+        "a"
+      ],
+      "usage": "test",
+      "record": null,
+      "nonce": "404142434445464748494a4b4c4d4e4f5051525354555657",
+      "plaintext": "",
+      "bytes": "0101eec80030debc29a549d6841c1caa16cd404142434445464748494a4b4c4d4e4f5051525354555657867291403b7e1a6bd0a9a6cc87a1a43d",
+      "text": "AQHuyAAw3rwppUnWhBwcqhbNQEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXhnKRQDt-GmvQqabMh6GkPQ"
+    },
+    {
+      "id": "record",
+      "key": "a",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "nonce": "58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f",
+      "plaintext": "6e6f742061207265616c20736563726574",
+      "bytes": "0101eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6ff0acf6812db40de18255fea506dcc85f2c2d555d30b42005bbf12ee74f4ad81524",
+      "text": "AQHuyAAw3rwppUnWhBwcqhbNWFlaW1xdXl9gYWJjZGVmZ2hpamtsbW5v8Kz2gS20DeGCVf6lBtzIXywtVV0wtCAFu_Eu509K2BUk"
+    },
+    {
+      "id": "unicode",
+      "key": "a",
+      "keyring": [
+        "a"
+      ],
+      "usage": "clé",
+      "record": "utilisateur-é",
+      "nonce": "707172737475767778797a7b7c7d7e7f8081828384858687",
+      "plaintext": "7365637265742066616374696365203a20c3a974c3a9",
+      "bytes": "0101eec80030debc29a549d6841c1caa16cd707172737475767778797a7b7c7d7e7f8081828384858687757e10e8dbe0103d1b3410428c3f9ca16081166ab18363e81551711b07464209b2a6f5e1df64",
+      "text": "AQHuyAAw3rwppUnWhBwcqhbNcHFyc3R1dnd4eXp7fH1-f4CBgoOEhYaHdX4Q6NvgED0bNBBCjD-coWCBFmqxg2PoFVFxGwdGQgmypvXh32Q"
+    },
+    {
+      "id": "other-key",
+      "key": "b",
+      "keyring": [
+        "b"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "nonce": "88898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f",
+      "plaintext": "6e6f742061207265616c20736563726574",
+      "bytes": "010152259e256a4265b601cda795bcc37c8a88898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f47d3d079e87552b96b17e60af93f10704a840dfd630b9c5d8df2bf6f119ee76666",
+      "text": "AQFSJZ4lakJltgHNp5W8w3yKiImKi4yNjo-QkZKTlJWWl5iZmpucnZ6fR9PQeeh1UrlrF-YK-T8QcEqEDf1jC5xdjfK_bxGe52Zm"
+    },
+    {
+      "id": "not-utf8",
+      "key": "a",
+      "keyring": [
+        "a"
+      ],
+      "usage": "test",
+      "record": null,
+      "nonce": "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7",
+      "plaintext": "fffe0080",
+      "bytes": "0101eec80030debc29a549d6841c1caa16cda0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7d803cd36f5f6e8299e8aefa40981caf9541e6a7a",
+      "text": "AQHuyAAw3rwppUnWhBwcqhbNoKGio6SlpqeoqaqrrK2ur7CxsrO0tba32APNNvX26Cmeiu-kCYHK-VQeano"
+    },
+    {
+      "id": "two-blocks",
+      "key": "a",
+      "keyring": [
+        "a"
+      ],
+      "usage": "test",
+      "record": null,
+      "nonce": "b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecf",
+      "plaintext": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f60616263",
+      "bytes": "0101eec80030debc29a549d6841c1caa16cdb8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecf9218f8a8ada8a9057e59ff31ea09b3c7920fd2220e12a6f1facb3414a5867682614047d7d2cd965c68a73fce6a12e0ea21525aba0d9bcc04cb5f62c2553e52e77ebad136b9eb8179bf02f1a4d660a00840da9624e67a331db777a012e85adebb959a258cc6993dc821dac2ddc5b0bf8c6c12ce6f",
+      "text": "AQHuyAAw3rwppUnWhBwcqhbNuLm6u7y9vr_AwcLDxMXGx8jJysvMzc7Pkhj4qK2oqQV-Wf8x6gmzx5IP0iIOEqbx-ss0FKWGdoJhQEfX0s2WXGinP85qEuDqIVJaug2bzATLX2LCVT5S53660Ta564F5vwLxpNZgoAhA2pYk5nozHbd3oBLoWt67lZoljMaZPcgh2sLdxbC_jGwSzm8"
+    },
+    {
+      "id": "longest-context",
+      "key": "a",
+      "keyring": [
+        "a"
+      ],
+      "usage": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+      "record": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+      "nonce": "d0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7",
+      "plaintext": "6e6f742061207265616c20736563726574",
+      "bytes": "0101eec80030debc29a549d6841c1caa16cdd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e73a75dcdc98dcf00e2db3d2d8c5588de237b23211fedc9e40a083d2af971bf22d05",
+      "text": "AQHuyAAw3rwppUnWhBwcqhbN0NHS09TV1tfY2drb3N3e3-Dh4uPk5ebnOnXc3Jjc8A4ts9LYxViN4jeyMhH-3J5AoIPSr5cb8i0F"
+    },
+    {
+      "id": "context-not-normalised",
+      "key": "a",
+      "keyring": [
+        "a"
+      ],
+      "usage": "clé",
+      "record": " User-42 ",
+      "nonce": "101112131415161718191a1b1c1d1e1f2021222324252627",
+      "plaintext": "6e6f742061207265616c20736563726574",
+      "bytes": "0101eec80030debc29a549d6841c1caa16cd101112131415161718191a1b1c1d1e1f202122232425262795e96c4a8e209c6d35929b2dd59bfbad0aa9a5653b2e4640e75c1ea7f0078d81f7",
+      "text": "AQHuyAAw3rwppUnWhBwcqhbNEBESExQVFhcYGRobHB0eHyAhIiMkJSYnlelsSo4gnG01kpst1Zv7rQqppWU7LkZA51wep_AHjYH3"
+    },
+    {
+      "id": "context-with-nul",
+      "key": "a",
+      "keyring": [
+        "a"
+      ],
+      "usage": "a\u0000b",
+      "record": "c\u0000d",
+      "nonce": "202122232425262728292a2b2c2d2e2f3031323334353637",
+      "plaintext": "6e6f742061207265616c20736563726574",
+      "bytes": "0101eec80030debc29a549d6841c1caa16cd202122232425262728292a2b2c2d2e2f3031323334353637affbb915ca25db8f8ba9e86da1e99a10a739e7ca72abfd7c744f067064b21cef80",
+      "text": "AQHuyAAw3rwppUnWhBwcqhbNICEiIyQlJicoKSorLC0uLzAxMjM0NTY3r_u5Fcol24-LqehtoemaEKc558pyq_18dE8GcGSyHO-A"
+    },
+    {
+      "id": "several-keys",
+      "key": "b",
+      "keyring": [
+        "a",
+        "c",
+        "b"
+      ],
+      "usage": "test",
+      "record": null,
+      "nonce": "303132333435363738393a3b3c3d3e3f4041424344454647",
+      "plaintext": "6e6f742061207265616c20736563726574",
+      "bytes": "010152259e256a4265b601cda795bcc37c8a303132333435363738393a3b3c3d3e3f40414243444546475f1a840d1d45c20dd21dcfeed0cb90de8ed7c8c96ab3fcefb58ad5630e32bdf93c",
+      "text": "AQFSJZ4lakJltgHNp5W8w3yKMDEyMzQ1Njc4OTo7PD0-P0BBQkNERUZHXxqEDR1Fwg3SHc_u0MuQ3o7XyMlqs_zvtYrVYw4yvfk8"
+    },
+    {
+      "id": "one-byte",
+      "key": "a",
+      "keyring": [
+        "a"
+      ],
+      "usage": "test",
+      "record": null,
+      "nonce": "38393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f",
+      "plaintext": "78",
+      "bytes": "0101eec80030debc29a549d6841c1caa16cd38393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f02f8538b275b87dc2fa6807a55748ef16b",
+      "text": "AQHuyAAw3rwppUnWhBwcqhbNODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5PAvhTiydbh9wvpoB6VXSO8Ws"
+    },
+    {
+      "id": "long",
+      "key": "c",
+      "keyring": [
+        "c"
+      ],
+      "usage": "test",
+      "record": null,
+      "nonce": "48494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f",
+      "plaintext": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fa000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8",
+      "bytes": "0101905e5b74bfa115365e9a69e102f3da1748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f9512c51634e799ac3ef24819875c5f0bb8ed0660c62e586705b7158debbd017911a36627db7fe410eb7852fa2f5dcfe2428dba9f923222c4909ee604ac8987e0436f7bbddb6602fb0e1f80b4aa49db6fe54048026d3bdd6ea5bd9683a7b699316b4dc3e00e8100eef4a263f40c843eff8333da7880a2ff46a355b56c12c39b7decd79e164cb937412ce0b7d9ef03e0eaf09886cb7cdcb66509bff4691d80894ce82e8a42e87b3f257830a4af3f7a0cc22e601905f1e4e6c80958fe85e7950c3a7b6e83de2fc2d6be6139213dc3377063882b9c3bb8d9d746166b37d8abef3a24ed36b2e8dfea1ef751bbc9183bc152a7d80612bfabb331632bb831d0b83496ed40884534e535bb2a9bc86bbb948cbb6dff58093aa1833307b3a8525069349ad0786da336b0bdb6c8063ba521acee7f74090f96e043764b7ba352478f4eb822caaa1fa827465b42c2d99c0817ca4b8621669a77e0e8a5b715ab234a553a58500481fcb1876d55707c9c788ff541c11995612a063ce80bd1b83f48494d0086f72a409c56b74078fdc43816a86517aa2c5434a2044c55aae298163eeef33cca8b35f43149d2cd1ebadbb8edd51dd1868973980f3b96630be42dfdc9146f400dd9815d7e8114162e2346c4790f9be850ab4a9c75869a8d7d9d1ff7dc5b3eb429c96a95804b9da7c24bfdfbf62e4087c5e9f7b0e225a2e8ec23ac1bae4deca6cad312bb865527",
+      "text": "AQGQXlt0v6EVNl6aaeEC89oXSElKS0xNTk9QUVJTVFVWV1hZWltcXV5flRLFFjTnmaw-8kgZh1xfC7jtBmDGLlhnBbcVjeu9AXkRo2Yn23_kEOt4UvovXc_iQo26n5IyIsSQnuYErImH4ENve73bZgL7Dh-AtKpJ22_lQEgCbTvdbqW9loOntpkxa03D4A6BAO70omP0DIQ-_4Mz2niAov9Go1W1bBLDm33s154WTLk3QSzgt9nvA-Dq8JiGy3zctmUJv_RpHYCJTOguikLoez8leDCkrz96DMIuYBkF8eTmyAlY_oXnlQw6e26D3i_C1r5hOSE9wzdwY4grnDu42ddGFms32KvvOiTtNrLo3-oe91G7yRg7wVKn2AYSv6uzMWMruDHQuDSW7UCIRTTlNbsqm8hru5SMu23_WAk6oYMzB7OoUlBpNJrQeG2jNrC9tsgGO6UhrO5_dAkPluBDdkt7o1JHj064IsqqH6gnRltCwtmcCBfKS4YhZpp34OiltxWrI0pVOlhQBIH8sYdtVXB8nHiP9UHBGZVhKgY86AvRuD9ISU0AhvcqQJxWt0B4_cQ4FqhlF6osVDSiBExVquKYFj7u8zzKizX0MUnSzR6627jt1R3RholzmA87lmML5C39yRRvQA3ZgV1-gRQWLiNGxHkPm-hQq0qcdYaajX2dH_fcWz60KclqlYBLnafCS_379i5Ah8Xp97DiJaLo7COsG65N7KbK0xK7hlUn"
+    }
+  ],
+  "invalid": [
+    {
+      "id": "text-padded",
+      "error": "malformed",
+      "keyring": [
+        "a"
+      ],
+      "usage": "test",
+      "record": null,
+      "read_as": "bytes",
+      "text": "AQHuyAAw3rwppUnWhBwcqhbNQEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXhnKRQDt-GmvQqabMh6GkPQ=="
+    },
+    {
+      "id": "text-unused-bits",
+      "error": "malformed",
+      "keyring": [
+        "a"
+      ],
+      "usage": "test",
+      "record": null,
+      "read_as": "bytes",
+      "text": "AQHuyAAw3rwppUnWhBwcqhbNQEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXhnKRQDt-GmvQqabMh6GkPR"
+    },
+    {
+      "id": "text-unused-bits-two",
+      "error": "malformed",
+      "keyring": [
+        "a"
+      ],
+      "usage": "test",
+      "record": null,
+      "read_as": "bytes",
+      "text": "AQHuyAAw3rwppUnWhBwcqhbNODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5PAvhTiydbh9wvpoB6VXSO8Wt"
+    },
+    {
+      "id": "text-not-ascii",
+      "error": "malformed",
+      "keyring": [
+        "a"
+      ],
+      "usage": "test",
+      "record": null,
+      "read_as": "bytes",
+      "text": "AQHuyAAw3rwppUnWhBwcqhbNQEFCQ0RFRkdISUpLéE1OT1BRUlNUVVZXhnKRQDt-GmvQqabMh6GkPQ"
+    },
+    {
+      "id": "text-impossible-length",
+      "error": "malformed",
+      "keyring": [
+        "a"
+      ],
+      "usage": "test",
+      "record": null,
+      "read_as": "bytes",
+      "text": "AQHuyAAw3rwppUnWhBwcqhbNQEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXhnKRQDt-GmvQqabMh6GkP"
+    },
+    {
+      "id": "text-line-break",
+      "error": "malformed",
+      "keyring": [
+        "a"
+      ],
+      "usage": "test",
+      "record": null,
+      "read_as": "bytes",
+      "text": "AQHuyAAw3rwppUnWhBwcqhbNQEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXhnKRQDt-GmvQqabMh6GkPQ\n"
+    },
+    {
+      "id": "text-standard-alphabet",
+      "error": "malformed",
+      "keyring": [
+        "a"
+      ],
+      "usage": "test",
+      "record": null,
+      "read_as": "bytes",
+      "text": "AQHuyAAw3rwppUnWhBwcqhbNQEFCQ0RFRkdISUpL+E1OT1BRUlNUVVZXhnKRQDt-GmvQqabMh6GkPQ"
+    },
+    {
+      "id": "text-invalid-after-unknown-version",
+      "error": "malformed",
+      "keyring": [
+        "a"
+      ],
+      "usage": "test",
+      "record": null,
+      "read_as": "bytes",
+      "text": "AgHuyAAw3rwppUnWhBwcqhbNQEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXhnKRQDt-GmvQqabMh6GkP!"
+    },
+    {
+      "id": "no-data",
+      "error": "malformed",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": ""
+    },
+    {
+      "id": "version-only",
+      "error": "malformed",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "01"
+    },
+    {
+      "id": "unknown-version-only",
+      "error": "malformed",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "02"
+    },
+    {
+      "id": "version-zero",
+      "error": "unsupported-version",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "0001eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6ff0acf6812db40de18255fea506dcc85f2c2d555d30b42005bbf12ee74f4ad81524"
+    },
+    {
+      "id": "version-two",
+      "error": "unsupported-version",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "0201eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6ff0acf6812db40de18255fea506dcc85f2c2d555d30b42005bbf12ee74f4ad81524"
+    },
+    {
+      "id": "version-two-unknown-algorithm",
+      "error": "unsupported-version",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "02ffeec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6ff0acf6812db40de18255fea506dcc85f2c2d555d30b42005bbf12ee74f4ad81524"
+    },
+    {
+      "id": "algorithm-zero",
+      "error": "unsupported-algorithm",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "0100eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6ff0acf6812db40de18255fea506dcc85f2c2d555d30b42005bbf12ee74f4ad81524"
+    },
+    {
+      "id": "algorithm-unknown",
+      "error": "unsupported-algorithm",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "01ffeec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6ff0acf6812db40de18255fea506dcc85f2c2d555d30b42005bbf12ee74f4ad81524"
+    },
+    {
+      "id": "algorithm-unknown-and-key-unknown",
+      "error": "unsupported-algorithm",
+      "keyring": [
+        "b"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "01ffeec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6ff0acf6812db40de18255fea506dcc85f2c2d555d30b42005bbf12ee74f4ad81524"
+    },
+    {
+      "id": "algorithm-unknown-and-too-short",
+      "error": "unsupported-algorithm",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "01ff"
+    },
+    {
+      "id": "one-byte-too-short",
+      "error": "malformed",
+      "keyring": [
+        "a"
+      ],
+      "usage": "test",
+      "record": null,
+      "read_as": "bytes",
+      "bytes": "0101eec80030debc29a549d6841c1caa16cd404142434445464748494a4b4c4d4e4f5051525354555657867291403b7e1a6bd0a9a6cc87a1a4"
+    },
+    {
+      "id": "too-short-and-key-unknown",
+      "error": "malformed",
+      "keyring": [
+        "b"
+      ],
+      "usage": "test",
+      "record": null,
+      "read_as": "bytes",
+      "bytes": "0101eec80030debc29a549d6841c1caa16cd404142434445464748494a4b4c4d4e4f5051525354555657867291403b7e1a6bd0a9a6cc87a1a4"
+    },
+    {
+      "id": "key-unknown",
+      "error": "unknown-key",
+      "keyring": [
+        "b"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "0101eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6ff0acf6812db40de18255fea506dcc85f2c2d555d30b42005bbf12ee74f4ad81524",
+      "key_id": "eec80030debc29a549d6841c1caa16cd"
+    },
+    {
+      "id": "key-id-changed",
+      "error": "unknown-key",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "0101efc80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6ff0acf6812db40de18255fea506dcc85f2c2d555d30b42005bbf12ee74f4ad81524",
+      "key_id": "efc80030debc29a549d6841c1caa16cd"
+    },
+    {
+      "id": "key-id-of-another-key",
+      "error": "authentication",
+      "keyring": [
+        "a",
+        "b"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "010152259e256a4265b601cda795bcc37c8a58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6ff0acf6812db40de18255fea506dcc85f2c2d555d30b42005bbf12ee74f4ad81524"
+    },
+    {
+      "id": "nonce-changed",
+      "error": "authentication",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "0101eec80030debc29a549d6841c1caa16cd59595a5b5c5d5e5f606162636465666768696a6b6c6d6e6ff0acf6812db40de18255fea506dcc85f2c2d555d30b42005bbf12ee74f4ad81524"
+    },
+    {
+      "id": "content-changed",
+      "error": "authentication",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "0101eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6ff1acf6812db40de18255fea506dcc85f2c2d555d30b42005bbf12ee74f4ad81524"
+    },
+    {
+      "id": "tag-changed",
+      "error": "authentication",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "0101eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6ff0acf6812db40de18255fea506dcc85f2c2d555d30b42005bbf12ee74f4ad81525"
+    },
+    {
+      "id": "truncated",
+      "error": "authentication",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "0101eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6ff0acf6812db40de18255fea506dcc85f2c2d555d30b42005bbf12ee74f4ad815"
+    },
+    {
+      "id": "extended",
+      "error": "authentication",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "0101eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6ff0acf6812db40de18255fea506dcc85f2c2d555d30b42005bbf12ee74f4ad8152400"
+    },
+    {
+      "id": "other-usage",
+      "error": "authentication",
+      "keyring": [
+        "a"
+      ],
+      "usage": "password",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "0101eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6ff0acf6812db40de18255fea506dcc85f2c2d555d30b42005bbf12ee74f4ad81524"
+    },
+    {
+      "id": "other-record",
+      "error": "authentication",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-43",
+      "read_as": "bytes",
+      "bytes": "0101eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6ff0acf6812db40de18255fea506dcc85f2c2d555d30b42005bbf12ee74f4ad81524"
+    },
+    {
+      "id": "record-missing",
+      "error": "authentication",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": null,
+      "read_as": "bytes",
+      "bytes": "0101eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6ff0acf6812db40de18255fea506dcc85f2c2d555d30b42005bbf12ee74f4ad81524"
+    },
+    {
+      "id": "record-added",
+      "error": "authentication",
+      "keyring": [
+        "a"
+      ],
+      "usage": "test",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "0101eec80030debc29a549d6841c1caa16cd404142434445464748494a4b4c4d4e4f5051525354555657867291403b7e1a6bd0a9a6cc87a1a43d"
+    },
+    {
+      "id": "context-boundary-moved",
+      "error": "authentication",
+      "keyring": [
+        "a"
+      ],
+      "usage": "a",
+      "record": "bc",
+      "read_as": "bytes",
+      "bytes": "0101eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6ff0acf6812db40de18255fea506dcc85f2c068791ade01501b5327d0f347b7ce39c"
+    },
+    {
+      "id": "header-not-authenticated",
+      "error": "authentication",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "0101eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6ff0acf6812db40de18255fea506dcc85f2c68998cc1813973a02d773cb5e69b959e",
+      "authenticated_data": "096170692d746f6b656e0007757365722d3432"
+    },
+    {
+      "id": "version-or-algorithm-not-authenticated",
+      "error": "authentication",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "0101eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6ff0acf6812db40de18255fea506dcc85f2c3832dfae8bb66ad99fb6fafa4af9c337",
+      "authenticated_data": "01eec80030debc29a549d6841c1caa16cd096170692d746f6b656e0007757365722d3432"
+    },
+    {
+      "id": "version-and-algorithm-not-authenticated",
+      "error": "authentication",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "0101eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6ff0acf6812db40de18255fea506dcc85f2c0926170eab6b253af74c140e512488fb",
+      "authenticated_data": "eec80030debc29a549d6841c1caa16cd096170692d746f6b656e0007757365722d3432"
+    },
+    {
+      "id": "version-authenticated-as-two",
+      "error": "authentication",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "0101eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6ff0acf6812db40de18255fea506dcc85f2c1071fbbddb417e9525135733ef1ff0c3",
+      "authenticated_data": "0201eec80030debc29a549d6841c1caa16cd096170692d746f6b656e0007757365722d3432"
+    },
+    {
+      "id": "algorithm-authenticated-as-two",
+      "error": "authentication",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "0101eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6ff0acf6812db40de18255fea506dcc85f2cb53c79ce41482634cc62cbbf2d7d5dfe",
+      "authenticated_data": "0102eec80030debc29a549d6841c1caa16cd096170692d746f6b656e0007757365722d3432"
+    },
+    {
+      "id": "key-id-not-authenticated",
+      "error": "authentication",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "0101eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6ff0acf6812db40de18255fea506dcc85f2cc1d94765ba473e6f7ff4cb85f8b8b60d",
+      "authenticated_data": "0101096170692d746f6b656e0007757365722d3432"
+    },
+    {
+      "id": "key-id-of-another-key-authenticated",
+      "error": "authentication",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "0101eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6ff0acf6812db40de18255fea506dcc85f2cae219f1fee259b5b062531f0db776e0e",
+      "authenticated_data": "010152259e256a4265b601cda795bcc37c8a096170692d746f6b656e0007757365722d3432"
+    },
+    {
+      "id": "context-without-lengths",
+      "error": "authentication",
+      "keyring": [
+        "a"
+      ],
+      "usage": "a",
+      "record": "bc",
+      "read_as": "bytes",
+      "bytes": "0101eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6ff0acf6812db40de18255fea506dcc85f2cc26acf80883f8593a8eea0995c215cdd",
+      "authenticated_data": "0101eec80030debc29a549d6841c1caa16cd616263"
+    },
+    {
+      "id": "context-not-authenticated",
+      "error": "authentication",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "0101eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6ff0acf6812db40de18255fea506dcc85f2cf977388968beff6650f731d09c2886ff",
+      "authenticated_data": "0101eec80030debc29a549d6841c1caa16cd"
+    },
+    {
+      "id": "raw-key-used",
+      "error": "authentication",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "0101eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f6f988251e045d672ea4cf36798bac236c087a9c90426ba29f139c6cc39a8aa461f"
+    },
+    {
+      "id": "not-utf8-as-string",
+      "error": "invalid-text",
+      "keyring": [
+        "a"
+      ],
+      "usage": "test",
+      "record": null,
+      "read_as": "string",
+      "bytes": "0101eec80030debc29a549d6841c1caa16cda0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7d803cd36f5f6e8299e8aefa40981caf9541e6a7a"
+    },
+    {
+      "id": "surrogate-as-string",
+      "error": "invalid-text",
+      "keyring": [
+        "a"
+      ],
+      "usage": "test",
+      "record": null,
+      "read_as": "string",
+      "bytes": "0101eec80030debc29a549d6841c1caa16cd606162636465666768696a6b6c6d6e6f7071727374757677f3371910cdba25c95b0d03a3f28d93903762f9"
+    }
+  ],
+  "invalid_keys": [
+    {
+      "id": "empty",
+      "text": ""
+    },
+    {
+      "id": "prefix-only",
+      "text": "trousseau_key_"
+    },
+    {
+      "id": "no-prefix",
+      "text": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+    },
+    {
+      "id": "upper-case-prefix",
+      "text": "TROUSSEAU_KEY_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+    },
+    {
+      "id": "31-bytes",
+      "text": "trousseau_key_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHg"
+    },
+    {
+      "id": "33-bytes",
+      "text": "trousseau_key_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8g"
+    },
+    {
+      "id": "padded",
+      "text": "trousseau_key_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    {
+      "id": "unused-bits",
+      "text": "trousseau_key_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh9"
+    },
+    {
+      "id": "line-break",
+      "text": "trousseau_key_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8\n"
+    },
+    {
+      "id": "standard-alphabet",
+      "text": "trousseau_key_AAECAw+FBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+    }
+  ],
+  "invalid_contexts": [
+    {
+      "id": "usage-empty",
+      "usage": "",
+      "record": null
+    },
+    {
+      "id": "usage-256-bytes",
+      "usage": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+      "record": null
+    },
+    {
+      "id": "usage-128-two-byte-characters",
+      "usage": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+      "record": null
+    },
+    {
+      "id": "record-empty",
+      "usage": "test",
+      "record": ""
+    },
+    {
+      "id": "record-1025-bytes",
+      "usage": "test",
+      "record": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+    }
+  ],
+  "headers": [
+    {
+      "id": "complete",
+      "bytes": "0101eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6ff0acf6812db40de18255fea506dcc85f2c2d555d30b42005bbf12ee74f4ad81524",
+      "format_version": 1,
+      "algorithm": 1,
+      "key_id": "eec80030debc29a549d6841c1caa16cd"
+    },
+    {
+      "id": "header-only",
+      "bytes": "0101eec80030debc29a549d6841c1caa16cd",
+      "format_version": 1,
+      "algorithm": 1,
+      "key_id": "eec80030debc29a549d6841c1caa16cd"
+    },
+    {
+      "id": "17-bytes",
+      "bytes": "0101eec80030debc29a549d6841c1caa16",
+      "format_version": 1,
+      "algorithm": 1,
+      "key_id": {
+        "error": "malformed"
+      }
+    },
+    {
+      "id": "one-byte",
+      "bytes": "01",
+      "format_version": {
+        "error": "malformed"
+      },
+      "algorithm": {
+        "error": "malformed"
+      },
+      "key_id": {
+        "error": "malformed"
+      }
+    },
+    {
+      "id": "version-two",
+      "bytes": "0201eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6ff0acf6812db40de18255fea506dcc85f2c2d555d30b42005bbf12ee74f4ad81524",
+      "format_version": 2,
+      "algorithm": {
+        "error": "unsupported-version"
+      },
+      "key_id": {
+        "error": "unsupported-version"
+      }
+    },
+    {
+      "id": "algorithm-unknown",
+      "bytes": "01ffeec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6ff0acf6812db40de18255fea506dcc85f2c2d555d30b42005bbf12ee74f4ad81524",
+      "format_version": 1,
+      "algorithm": {
+        "error": "unsupported-algorithm"
+      },
+      "key_id": "eec80030debc29a549d6841c1caa16cd"
+    },
+    {
+      "id": "text-invalid-at-the-end",
+      "text": "AQHuyAAw3rwppUnWhBwcqhbNWFlaW1xdXl9gYWJjZGVmZ2hpamtsbW5v8Kz2gS20DeGCVf6lBtzIXywtVV0wtCAFu_Eu509K2BU!",
+      "format_version": {
+        "error": "malformed"
+      },
+      "algorithm": {
+        "error": "malformed"
+      },
+      "key_id": {
+        "error": "malformed"
+      }
+    }
+  ]
+}

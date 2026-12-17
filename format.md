@@ -1,0 +1,290 @@
+# Ciphertext format
+
+This document describes format version 1 byte by byte, so that another
+implementation can read and write it (FR-9). [The specification](spec.md) gives
+the requirements, the terms and the threat model.
+
+> **Status: draft.** Nothing is published yet, so everything here can still
+> change. Once version 1 is published, it never changes.
+
+MUST, MUST NOT and MAY have the same meaning as in the specification.
+
+## Conventions
+
+- Offsets and lengths are in bytes. Offsets start at 0.
+- Integers are unsigned and big-endian.
+- `||` joins byte strings.
+- Text between double quotes stands for its ASCII bytes, without a terminator.
+- `0x` starts a hexadecimal value.
+
+## Binary form
+
+| Offset | Length | Field | Version 1 with XChaCha20-Poly1305 |
+|---|---|---|---|
+| 0 | 1 | Format version | `0x01` |
+| 1 | 1 | Algorithm identifier | `0x01` |
+| 2 | 16 | Key ID | See [key ID](#key-id) |
+| 18 | 24 | Nonce | Random bytes |
+| 42 | n | Encrypted content | As long as the plaintext |
+| 42 + n | 16 | Authentication tag | Output of the algorithm |
+
+The first three fields are the header. Every version keeps the format version at
+offset 0, on one byte. In version 1, the header is the same for every algorithm.
+What follows it depends on the algorithm.
+
+A ciphertext is 58 bytes longer than its plaintext. There is no length field:
+the encrypted content is what lies between the nonce and the tag.
+
+## Text form
+
+The text form is the binary form in base64url (RFC 4648, section 5), without
+padding. It is the same for every version.
+
+A reader MUST refuse as malformed:
+
+- a character outside `A-Z`, `a-z`, `0-9`, `-` and `_`, including `=`, spaces
+  and line breaks;
+- a length that leaves a remainder of 1 when divided by 4;
+- a last character whose unused bits are not zero.
+
+## Identifiers
+
+| Format version | Meaning |
+|---|---|
+| `0x00` | Never assigned |
+| `0x01` | This document |
+
+| Algorithm identifier | Algorithm | `info` of the subkey |
+|---|---|---|
+| `0x00` | Never assigned | None |
+| `0x01` | XChaCha20-Poly1305 | `"trousseau/subkey/xchacha20-poly1305"` |
+
+All other values are unassigned and unsupported. The identifier of a removed
+version or algorithm MUST NOT be used again.
+
+## Keys
+
+### Key text form
+
+The text form of a key is `trousseau_key_` followed by the 32 bytes of the key
+in base64url without padding. It is always 57 characters long: 14 for the prefix
+and 43 for the key.
+
+The decoding rules are those of the [text form](#text-form) of ciphertexts. The
+prefix is case-sensitive. Its purpose is to let people and secret scanners
+recognise a leaked key. Encoding and decoding MUST take a time independent of
+the key (NFR-6).
+
+The text form has no checksum, so a mistyped key can be read as another key.
+Compare the key IDs after copying a key.
+
+### Derivation
+
+Subkeys and key IDs are derived from the 32 bytes of the key with HKDF-SHA-256
+(RFC 5869), extract then expand:
+
+- the input keying material is the key;
+- the salt is absent, which RFC 5869 defines as 32 zero bytes;
+- `info` and the output length depend on the use.
+
+| Use | `info` | Output length |
+|---|---|---|
+| Key ID | `"trousseau/key-id"` | 16 |
+| Subkey | Given with the algorithm in [identifiers](#identifiers) | 32 |
+
+### Key ID
+
+The key ID is the same in every format version. Where it is shown as text, such
+as in an error, it is written as 32 lowercase hexadecimal digits.
+
+## Context
+
+| Part | Length | Encoding |
+|---|---|---|
+| Usage | 1 to 255 | Raw bytes, UTF-8 if it is text |
+| Record identifier | Absent, or 1 to 1,024 | Raw bytes, UTF-8 if it is text |
+
+A part outside these limits MUST be refused. An empty record identifier is not
+an absent one. Nothing is normalised, trimmed or changed in case.
+
+## Authenticated data
+
+The algorithm authenticates this additional data, which is not stored as such:
+
+```text
+header || usage length || usage || record length || record identifier
+```
+
+| Part | Length |
+|---|---|
+| Header: format version, algorithm identifier, key ID | 18 |
+| Usage length | 1 |
+| Usage | 1 to 255 |
+| Record length, or 0 if the record identifier is absent | 2 |
+| Record identifier | 0 to 1,024 |
+
+The encoding is unambiguous: every variable part follows its length, and 0 can
+only mean an absent record identifier, because an empty one is refused.
+
+## XChaCha20-Poly1305
+
+Algorithm `0x01` is AEAD_XChaCha20_Poly1305, as described in
+[draft-irtf-cfrg-xchacha-03](https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-xchacha-03).
+That draft has expired and never became an RFC, so the construction is restated
+here. From a 32-byte subkey and a 24-byte nonce:
+
+1. Compute a 32-byte key with HChaCha20, from the subkey and the first 16 bytes
+   of the nonce.
+2. Build a 12-byte nonce: 4 zero bytes, then the last 8 bytes of the nonce.
+3. Apply AEAD_CHACHA20_POLY1305 (RFC 8439, section 2.8) with that key, that
+   nonce, the authenticated data and the plaintext.
+
+The nonce MUST be 24 bytes from the operating system's random source, new for
+each encryption (FR-3). A plaintext can be at most 274,877,906,880 bytes long.
+
+HChaCha20 runs the 20 rounds of the ChaCha20 block function (RFC 8439, section
+2.3) on a state of 16 little-endian 32-bit words:
+
+- words 0 to 3 are the ChaCha20 constants;
+- words 4 to 11 are the subkey;
+- words 12 to 15 are the 16 bytes of the nonce, in place of the counter and the
+  nonce.
+
+Unlike in ChaCha20, the initial state is not added at the end. The output is
+words 0 to 3, then words 12 to 15, in little-endian.
+
+## Encrypting
+
+The context is checked before these steps, when it is built. An invalid one has
+its own error (FR-5).
+
+1. Refuse a plaintext that is too long for the algorithm.
+2. Build the header from the version, the algorithm of the keyring and the key
+   ID of the current key.
+3. Draw a nonce.
+4. Encrypt with the subkey of the current key for that algorithm, the nonce and
+   the [authenticated data](#authenticated-data).
+5. Output the header, the nonce, the encrypted content and the tag.
+
+## Decrypting
+
+As for encryption, the context is already checked. A keyring never holds two
+keys with the same key ID (FR-2), so step 6 finds at most one.
+
+Apply these steps in order and stop at the first error. The errors are those of
+FR-6.
+
+1. If the input is text, decode it. If that fails: malformed data.
+2. If there are fewer than 2 bytes: malformed data.
+3. If the format version is not supported: unsupported format version.
+4. If the algorithm identifier is not supported: unsupported algorithm.
+5. If there are fewer than 58 bytes, or more than 274,877,906,938: malformed
+   data.
+6. If no key of the keyring has the key ID: unknown key.
+7. Decrypt with the subkey of that key for that algorithm. If the tag is wrong:
+   failed authentication. No plaintext is returned.
+8. If a string was requested and the plaintext is not valid UTF-8: invalid text.
+
+The limits of step 5 are those of XChaCha20-Poly1305. Another algorithm has its
+own.
+
+## Reading without a key
+
+The header can be read without a key (FR-7), but it is not authenticated. Text
+is decoded entirely first, and text that cannot be decoded is malformed.
+
+| Field | Error if it cannot be read |
+|---|---|
+| Format version | Malformed data, with fewer than 2 bytes |
+| Algorithm | The same, then unsupported format version, then unsupported algorithm |
+| Key ID | Malformed data with fewer than 2 bytes, then unsupported format version, then malformed data with fewer than 18 bytes |
+
+The format version can be read even if it is unsupported, and the key ID even if
+the algorithm is unsupported. The length limits of the algorithm are not
+checked.
+
+## Example
+
+This is the vector `record` of the [test vectors](#test-vectors). Binary values
+are in hexadecimal. The key and the nonce are fixed, fake values: never use
+them.
+
+```text
+key                000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+key as text        trousseau_key_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8
+key ID             eec80030debc29a549d6841c1caa16cd
+subkey             1c92694d5adf60a8ae2df9e4dffdbf8023e5121e7ce8d5fcf25c5768d4b0881e
+
+usage              "api-token"
+record identifier  "user-42"
+plaintext          "not a real secret"
+nonce              58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f
+
+authenticated data
+  header           0101eec80030debc29a549d6841c1caa16cd
+  usage            09 6170692d746f6b656e
+  record           0007 757365722d3432
+
+HChaCha20 output   47d96d760bb7be87ee8e4b7924577c4f1a7af6f75b2fae652f87f1fb3a23aa08
+
+ciphertext
+  header           0101eec80030debc29a549d6841c1caa16cd
+  nonce            58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f
+  content          f0acf6812db40de18255fea506dcc85f2c
+  tag              2d555d30b42005bbf12ee74f4ad81524
+
+ciphertext as text
+  AQHuyAAw3rwppUnWhBwcqhbNWFlaW1xdXl9gYWJjZGVmZ2hpamtsbW5v8Kz2gS20DeGCVf6lBtzIXywtVV0wtCAFu_Eu509K2BUk
+```
+
+## Test vectors
+
+[`test-vectors/v1.json`](test-vectors/v1.json) holds the vectors of version 1.
+They were computed without any code of this library, by a separate Python
+implementation. Its derivations match the Python package `cryptography`, and its
+encryption matches both that package and libsodium.
+
+| List | Content | Expected result |
+|---|---|---|
+| `keys` | Keys, with their text form, key ID and subkeys | The same derived values (AC-11.4) |
+| `valid` | Ciphertexts, with everything used to make them | The plaintext (AC-9.1) |
+| `invalid` | Ciphertexts to refuse, with a keyring and a context | The error in `error` (FR-6, AC-9.2) |
+| `invalid_keys` | Texts that are not the text form of a key | Refused (AC-1.2) |
+| `invalid_contexts` | Contexts outside the limits | Refused when built (AC-5.5) |
+| `headers` | Ciphertexts read without a key | Each field, or its `error` (FR-7) |
+
+- `key`, `key_id`, `subkeys`, `nonce`, `plaintext`, `bytes` and
+  `authenticated_data` are in hexadecimal. In `valid`, `key` is the name of a
+  key in `keys`.
+- `usage` and `record` are text. A `record` of `null` is absent.
+- A vector of `invalid` or `headers` has either `bytes`, for the binary form, or
+  `text`.
+- `keyring` lists names of keys. `read_as` says whether the plaintext is
+  requested as bytes or as a string.
+- `authenticated_data` is the wrong authenticated data used to make an `invalid`
+  vector. A correct reader computes other data, and so refuses it.
+- `key_id` in an `invalid` vector is the one that the unknown key error states.
+
+Applications cannot choose a nonce (FR-3). Only the library's own tests can use
+the `valid` vectors to check encryption.
+
+## Adding an algorithm or a version
+
+A new algorithm needs, in this document:
+
+- an unassigned identifier and its own `info`;
+- the layout after the header, and the longest plaintext;
+- test vectors, including some to refuse.
+
+It MUST meet NFR-1 and NFR-2. It does not change the format version.
+
+Subkeys do not depend on the format version. For that to stay safe, these rules
+apply to every version:
+
+- the authenticated data starts with the format version, on one byte;
+- a version that uses an algorithm with another construction, or makes nonces in
+  another way, gives it a new `info`;
+- the `info` and the length of the key ID never change.
+
+Any other change to the binary form, the authenticated data or the context
+limits needs a new format version. FR-9 says when a release may write it.
