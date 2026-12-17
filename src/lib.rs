@@ -77,3 +77,8 @@ pub use error::{ContextError, DecryptError, EncryptError, KeyError, KeyringError
 pub use key::{Key, KeyId};
 pub use keyring::{Keyring, KeyringBuilder};
 pub use secret::{SecretBytes, SecretString};
+
+// Runs the examples of the README as doctests.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct Readme;
