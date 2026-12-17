@@ -20,7 +20,8 @@ decrypts them when it reads them back.
 
 Trousseau does not store keys, derive them from passwords or hash passwords. The
 [specification](spec.md) gives the full scope, the threat model and the
-requirements.
+requirements. The [ciphertext format](format.md) describes every byte, with test
+vectors for other implementations.
 
 ## Development
 

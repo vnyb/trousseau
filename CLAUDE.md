@@ -4,12 +4,15 @@ Rust library crate that encrypts secrets before an application stores them.
 
 - `spec.md` says what to build. It is a draft: it may change, and some choices
   are still open.
+- `format.md` describes the ciphertext format byte by byte. Its test vectors are
+  in `test-vectors/`. It is a draft until the first release.
 - There is no code yet. Do not create the crate or implement anything until
   asked.
 
 ## Working with the spec
 
-- Read `spec.md` before designing, writing or reviewing code.
+- Read `spec.md` before designing, writing or reviewing code. Read `format.md`
+  too for anything that touches ciphertexts, keys or contexts.
 - If the spec is silent, ambiguous or seems wrong, ask. Do not settle the point
   in code, and do not edit `spec.md` unless asked.
 - Cite requirement IDs (`FR-3`, `AC-3.1`, `NFR-5`) in plans, reviews and tests.
