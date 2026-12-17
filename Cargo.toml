@@ -7,6 +7,8 @@ description = "Encrypts secrets before an application stores them, with key rota
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/vnyb/trousseau"
 readme = "README.md"
+keywords = ["encryption", "secrets", "key-rotation", "xchacha20poly1305"]
+categories = ["cryptography"]
 exclude = ["/.claude", "/.github", "/CLAUDE.md"]
 
 [dependencies]
