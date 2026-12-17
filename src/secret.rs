@@ -2,8 +2,6 @@ use std::fmt;
 
 use zeroize::Zeroizing;
 
-use crate::DecryptError;
-
 /// How much stack to erase after a computation on secrets (NFR-4).
 ///
 /// Dependencies leave copies of secrets on the stack. Each computation on secrets
@@ -11,7 +9,8 @@ use crate::DecryptError;
 /// `zeroize_stack` with this length, on success and on error.
 ///
 /// The deepest computation was measured at 29 KiB, in a debug build. Erasing more
-/// would only cost time and need a larger stack.
+/// would only cost time and need a larger stack. `tests/stack.rs` checks that this
+/// length is enough, to within 4 KiB.
 pub(crate) const ERASED_STACK_LEN: usize = 32 * 1024;
 
 /// Secret bytes, erased from memory on drop.
@@ -32,20 +31,13 @@ impl SecretBytes {
         &self.0
     }
 
-    /// Reuses the buffer, so that no copy is made.
-    pub(crate) fn into_string(self) -> Result<SecretString, DecryptError> {
-        match into_text(self.0) {
-            Ok(text) => Ok(SecretString(text)),
-            Err(_erased_on_drop) => Err(DecryptError::InvalidText),
-        }
+    /// Reuses the buffer, so that no copy is made. Gives it back if it is not valid
+    /// UTF-8, so that it is still erased.
+    pub(crate) fn into_string(mut self) -> Result<SecretString, Self> {
+        String::from_utf8(std::mem::take(&mut *self.0))
+            .map(|text| SecretString(Zeroizing::new(text)))
+            .map_err(|error| Self(Zeroizing::new(error.into_bytes())))
     }
-}
-
-/// Gives the buffer back if it is not valid UTF-8, so that it is still erased.
-fn into_text(mut bytes: Zeroizing<Vec<u8>>) -> Result<Zeroizing<String>, Zeroizing<Vec<u8>>> {
-    String::from_utf8(std::mem::take(&mut *bytes))
-        .map(Zeroizing::new)
-        .map_err(|error| Zeroizing::new(error.into_bytes()))
 }
 
 impl fmt::Debug for SecretBytes {
@@ -99,21 +91,21 @@ mod tests {
     // NFR-4
     #[test]
     fn valid_text_keeps_its_buffer() {
-        let bytes = Zeroizing::new(b"text".to_vec());
-        let buffer = bytes.as_ptr();
-        let text = into_text(bytes).unwrap();
-        assert_eq!(text.as_ptr(), buffer);
-        assert_eq!(*text, "text");
+        let bytes = SecretBytes::new(Zeroizing::new(b"text".to_vec()));
+        let buffer = bytes.expose().as_ptr();
+        let text = bytes.into_string().unwrap();
+        assert_eq!(text.expose().as_ptr(), buffer);
+        assert_eq!(text.expose(), "text");
     }
 
     // NFR-4: fails to compile if the refused bytes are not erased on drop.
     #[test]
     fn invalid_text_is_given_back_to_be_erased() {
-        let bytes = Zeroizing::new(b"text \xff".to_vec());
-        let buffer = bytes.as_ptr();
-        let refused = into_text(bytes).unwrap_err();
-        assert_erased(&refused);
-        assert_eq!(refused.as_ptr(), buffer);
-        assert_eq!(*refused, b"text \xff");
+        let bytes = SecretBytes::new(Zeroizing::new(b"text \xff".to_vec()));
+        let buffer = bytes.expose().as_ptr();
+        let refused = bytes.into_string().unwrap_err();
+        assert_erased(&refused.0);
+        assert_eq!(refused.expose().as_ptr(), buffer);
+        assert_eq!(refused.expose(), b"text \xff");
     }
 }

@@ -49,8 +49,12 @@
 //! plaintext, the format version, the algorithm or the key ID.
 //!
 //! Keys and plaintexts are erased from memory after use, as a best effort: this
-//! does not cover CPU registers, swap or core dumps. Erasing the stack takes 32 KiB
-//! of it, so call the library with at least 40 KiB of free stack.
+//! does not cover CPU registers, swap or core dumps. The caller erases the
+//! plaintexts and key texts that it passes.
+//!
+//! Erasing the stack takes 32 KiB of it. Call the library with at least 40 KiB of
+//! stack still free, which is not the size of the whole stack of the thread. With
+//! less, the stack overflows and the process aborts.
 //!
 //! Whoever builds the final application can replace the random source through the
 //! build configuration of `getrandom` (`--cfg getrandom_backend`), which the

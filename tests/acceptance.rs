@@ -160,6 +160,27 @@ fn bytes_and_strings_round_trip() {
     }
 }
 
+// FR-3: anything that can be borrowed as bytes is accepted. Owned values are not:
+// see the documentation of `Keyring::encrypt`.
+#[test]
+fn every_kind_of_reference_is_encrypted() {
+    let keyring = keyring(KEY_A, &[]);
+    let context = context("test", None);
+    let (string, bytes) = (String::from("text"), b"text".to_vec());
+    for ciphertext in [
+        keyring.encrypt("text", &context),
+        keyring.encrypt(&string, &context),
+        keyring.encrypt(string.as_str(), &context),
+        keyring.encrypt(b"text", &context),
+        keyring.encrypt(&[0x74, 0x65, 0x78, 0x74], &context),
+        keyring.encrypt(&bytes, &context),
+        keyring.encrypt(bytes.as_slice(), &context),
+    ] {
+        let secret = keyring.decrypt(&ciphertext.unwrap(), &context).unwrap();
+        assert_eq!(secret.expose(), b"text");
+    }
+}
+
 // AC-4.2
 #[test]
 fn a_decryption_only_key_decrypts() {
@@ -499,7 +520,7 @@ fn reencryption_reports_an_unknown_key_with_its_id() {
 fn reencryption_accepts_bytes_that_are_not_text() {
     let keyring = keyring(KEY_A, &[]);
     let context = context("test", None);
-    let ciphertext = keyring.encrypt([0xff], &context).unwrap();
+    let ciphertext = keyring.encrypt(&[0xff], &context).unwrap();
     let renewed = keyring.reencrypt(&ciphertext, &context).unwrap();
     assert_eq!(
         keyring.decrypt(&renewed, &context).unwrap().expose(),

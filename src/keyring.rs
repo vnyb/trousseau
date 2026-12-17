@@ -124,6 +124,30 @@ impl Keyring {
     /// # }
     /// ```
     ///
+    /// # Erasing the plaintext
+    ///
+    /// The library erases its own copies of the plaintext, not the original: the
+    /// caller is responsible for erasing it. Keep it in a type that erases itself on
+    /// drop. A reference to a temporary `String` compiles, but nothing erases it.
+    ///
+    /// An owned `String` or `Vec<u8>` does not compile:
+    ///
+    /// ```compile_fail,E0308
+    /// # use trousseau::{Context, EncryptError, Keyring};
+    /// # fn f(keyring: &Keyring, context: &Context) -> Result<(), EncryptError> {
+    /// keyring.encrypt(String::from("not a real secret"), context)?;
+    /// # Ok(())
+    /// # }
+    /// ```
+    ///
+    /// ```compile_fail,E0308
+    /// # use trousseau::{Context, EncryptError, Keyring};
+    /// # fn f(keyring: &Keyring, context: &Context) -> Result<(), EncryptError> {
+    /// keyring.encrypt(vec![1u8, 2, 3], context)?;
+    /// # Ok(())
+    /// # }
+    /// ```
+    ///
     /// # Errors
     ///
     /// - [`EncryptError::PlaintextTooLong`] if the plaintext is longer than the
@@ -132,7 +156,7 @@ impl Keyring {
     /// - [`EncryptError::RandomSource`] if the random source fails.
     pub fn encrypt(
         &self,
-        plaintext: impl AsRef<[u8]>,
+        plaintext: &(impl AsRef<[u8]> + ?Sized),
         context: &Context,
     ) -> Result<Ciphertext, EncryptError> {
         self.encrypt_with(plaintext.as_ref(), context, random::fill)
@@ -165,7 +189,7 @@ impl Keyring {
     /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
     /// let keyring = Keyring::builder(Key::generate()?).build()?;
     /// let context = Context::for_record("session-key", "user-42")?;
-    /// let ciphertext = keyring.encrypt([1, 2, 3], &context)?;
+    /// let ciphertext = keyring.encrypt(&[1, 2, 3], &context)?;
     /// assert_eq!(keyring.decrypt(&ciphertext, &context)?.expose(), [1, 2, 3]);
     ///
     /// let other = Context::for_record("session-key", "user-43")?;
@@ -225,7 +249,9 @@ impl Keyring {
         ciphertext: &Ciphertext,
         context: &Context,
     ) -> Result<SecretString, DecryptError> {
-        self.decrypt(ciphertext, context)?.into_string()
+        self.decrypt(ciphertext, context)?
+            .into_string()
+            .map_err(|_erased_on_drop| DecryptError::InvalidText)
     }
 
     /// Turns a ciphertext into a new one of the same plaintext, under the current

@@ -113,12 +113,15 @@ impl Key {
 
     #[inline(never)]
     fn encode_on_stack(&self) -> SecretString {
-        // Runs in constant time.
-        let encoded = Zeroizing::new(Base64UrlUnpadded::encode_string(self.0.as_slice()));
         let mut text = text_buffer();
         text.push_str(TEXT_PREFIX);
-        text.push_str(&encoded);
+        text.push_str(&self.encoded());
         SecretString::new(text)
+    }
+
+    /// The text form without its prefix. Runs in constant time.
+    fn encoded(&self) -> Zeroizing<String> {
+        Zeroizing::new(Base64UrlUnpadded::encode_string(self.0.as_slice()))
     }
 
     /// Derives the public identifier of the key. It reveals nothing usable about
@@ -269,6 +272,7 @@ mod tests {
         let key = zeroed_key();
         assert_erased(&*key.0);
         assert_erased(&*key.subkey(Algorithm::XChaCha20Poly1305).0);
+        assert_erased(&key.encoded());
         assert_erased(&text_buffer());
     }
 
