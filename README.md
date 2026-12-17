@@ -10,7 +10,8 @@ decrypts them when it reads them back.
 
 ## Goals
 
-- **Hard to misuse**: the caller has no cryptographic parameter to choose.
+- **Hard to misuse**: the only cryptographic choice is the algorithm, and it has
+  a safe default.
 - **Key rotation**: one key encrypts, and several can decrypt.
 - **Bound to a context**: a ciphertext made for one use or one record cannot be
   decrypted for another.
