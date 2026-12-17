@@ -52,7 +52,7 @@
 //! does not cover CPU registers, swap or core dumps. The caller erases the
 //! plaintexts and key texts that it passes.
 //!
-//! Erasing the stack takes 32 KiB of it. Call the library with at least 40 KiB of
+//! Erasing the stack takes 64 KiB of it. Call the library with at least 72 KiB of
 //! stack still free, which is not the size of the whole stack of the thread. With
 //! less, the stack overflows and the process aborts.
 //!

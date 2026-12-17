@@ -15,7 +15,7 @@ use trousseau::{DecryptError, Key, KeyError, Keyring};
 const KIB: usize = 1024;
 
 /// The length that the library erases.
-const ERASED: usize = 32 * KIB;
+const ERASED: usize = 64 * KIB;
 
 /// Room for the frames between this test and the erasure, and for those that read
 /// the stack. Their content is not checked.
@@ -28,7 +28,7 @@ const PAINT: u8 = 0xa5;
 #[inline(never)]
 fn paint_stack() {
     // Without this variable, the array would be a constant outside the stack.
-    let paint = [PAINT; 64 * KIB];
+    let paint = [PAINT; 128 * KIB];
     black_box(&paint);
 }
 
