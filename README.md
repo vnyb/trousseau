@@ -26,6 +26,8 @@ With Trousseau, the database holds only encrypted text. The key that decrypts it
 stays elsewhere, for example in a secret manager. A copy of the database alone
 no longer reveals the tokens.
 
+<img src="assets/diagrams/encryption.svg" alt="The application gets its key from a secret manager. It encrypts an API token before storing it in the database, and decrypts it after reading it. An attacker with a copy of the database has no key and cannot read the token." width="840">
+
 Encryption libraries already exist, but they leave you with decisions that are
 easy to get wrong. Trousseau handles these:
 
@@ -60,11 +62,7 @@ A *fingerprint* is also always the same for the same value, but it takes your
 key to compute it. You store it beside the encrypted address and search for it.
 Without the key, an attacker cannot test their guesses.
 
-| Column | Content | Used to |
-|---|---|---|
-| `id` | `user-42` | Identify the record |
-| `email_encrypted` | Encrypted address, different each time | Read the address back |
-| `email_fingerprint` | Fingerprint, always the same for this address and key | Find the account by its address |
+<img src="assets/diagrams/fingerprints.svg" alt="At sign-up, the application stores the encrypted email address and its fingerprint. At sign-in, it computes the same fingerprint again and finds the record. An attacker without the key cannot compute a fingerprint to test a guess." width="840">
 
 Fingerprints also let you count events by a value that you do not want to keep,
 such as failed sign-ins by email address.
