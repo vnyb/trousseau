@@ -195,7 +195,7 @@ pub(crate) fn header(algorithm: Algorithm, key_id: KeyId) -> [u8; HEADER_LEN] {
 mod tests {
     use super::*;
 
-    // NFR-5
+    // crate-baseline#NFR-5
     #[test]
     fn a_length_that_overflows_once_multiplied_by_4_has_no_text_form() {
         let max_32_bit = usize::try_from(u32::MAX).unwrap();
@@ -205,7 +205,7 @@ mod tests {
         assert!(!has_text_form(usize::MAX / 4 + 1, usize::MAX));
     }
 
-    // NFR-5
+    // crate-baseline#NFR-5
     #[test]
     fn an_impossible_length_is_malformed() {
         assert_eq!(check_len(usize::MAX / 4), Ok(()));

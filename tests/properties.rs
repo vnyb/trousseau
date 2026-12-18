@@ -8,7 +8,7 @@ use proptest::prelude::*;
 use trousseau::{Ciphertext, Context, DecryptError, Key};
 
 proptest! {
-    // AC-4.1 and AC-8.1
+    // encryption#AC-4.1 and encryption#AC-8.1
     #[test]
     fn any_plaintext_round_trips(
         plaintext in vec(any::<u8>(), 0..300),
@@ -28,7 +28,7 @@ proptest! {
         prop_assert_eq!(secret.expose(), plaintext);
     }
 
-    // AC-4.1
+    // encryption#AC-4.1
     #[test]
     fn any_string_round_trips(plaintext in any::<String>()) {
         let keyring = keyring(KEY_A, &[]);
@@ -38,7 +38,7 @@ proptest! {
         prop_assert_eq!(secret.expose(), plaintext);
     }
 
-    // AC-10.1
+    // encryption#AC-10.1
     #[test]
     fn any_plaintext_survives_reencryption(plaintext in vec(any::<u8>(), 0..300)) {
         let context = context("test", None);
@@ -48,7 +48,7 @@ proptest! {
         prop_assert_eq!(secret.expose(), plaintext);
     }
 
-    // FR-5: contexts that differ are never equal.
+    // encryption#FR-5: contexts that differ are never equal.
     #[test]
     fn different_contexts_are_never_equal(
         one in (vec(0..2u8, 1..4), proptest::option::of(vec(0..2u8, 1..4))),
@@ -69,7 +69,7 @@ proptest! {
         }
     }
 
-    // NFR-5
+    // crate-baseline#NFR-5
     #[test]
     fn arbitrary_bytes_never_decrypt_nor_panic(
         start in prop_oneof![Just(vec![]), Just(vec![1]), Just(vec![1, 1]), Just(header_a())],
@@ -85,7 +85,7 @@ proptest! {
         }
     }
 
-    // NFR-5 and FR-8: only the exact text form is read.
+    // crate-baseline#NFR-5 and encryption#FR-8: only the exact text form is read.
     #[test]
     fn arbitrary_text_is_malformed_or_is_the_text_form(
         text in prop_oneof![any::<String>(), "[A-Za-z0-9_-]{0,120}", "[A-Za-z0-9+/=_-]{0,9}"],
@@ -99,7 +99,7 @@ proptest! {
         }
     }
 
-    // NFR-5 and FR-1: only the exact text form is read.
+    // crate-baseline#NFR-5 and keyring#FR-1: only the exact text form is read.
     #[test]
     fn arbitrary_key_text_is_refused_or_is_the_text_form(
         text in prop_oneof![
@@ -114,7 +114,7 @@ proptest! {
         }
     }
 
-    // AC-5.5
+    // encryption#AC-5.5
     #[test]
     fn contexts_are_accepted_exactly_within_their_limits(
         usage in 0..300usize,

@@ -127,7 +127,7 @@ fn the_keys_of_the_other_tests_are_those_of_the_vectors() {
     assert_eq!(keys[1].text, KEY_B);
 }
 
-// AC-11.4, for the key IDs. The subkeys are in src/key.rs.
+// encryption#AC-11.4, for the key IDs. The subkeys are in src/key.rs.
 #[test]
 fn keys_have_their_published_text_and_id() {
     for vector in vectors().keys {
@@ -138,7 +138,7 @@ fn keys_have_their_published_text_and_id() {
     }
 }
 
-// AC-9.1
+// encryption#AC-9.1
 #[test]
 fn valid_vectors_decrypt_to_their_plaintext() {
     let vectors = vectors();
@@ -164,7 +164,7 @@ fn valid_vectors_decrypt_to_their_plaintext() {
     }
 }
 
-// AC-9.2, and the errors of FR-6
+// encryption#AC-9.2, and the errors of encryption#FR-6
 #[test]
 fn invalid_vectors_are_refused_with_their_error() {
     let vectors = vectors();
@@ -184,7 +184,7 @@ fn invalid_vectors_are_refused_with_their_error() {
     }
 }
 
-// AC-1.2
+// keyring#AC-1.2
 #[test]
 fn invalid_keys_are_refused() {
     let vectors = vectors();
@@ -195,7 +195,7 @@ fn invalid_keys_are_refused() {
     }
 }
 
-// AC-5.5
+// encryption#AC-5.5
 #[test]
 fn invalid_contexts_are_refused() {
     let vectors = vectors();
@@ -217,7 +217,7 @@ fn invalid_contexts_are_refused() {
     }
 }
 
-// AC-7.1 and AC-7.2
+// keyring#AC-7.1 and keyring#AC-7.2
 #[test]
 fn headers_are_read_without_a_key() {
     fn field<T>(result: Result<T, DecryptError>, value: impl FnOnce(T) -> Value) -> Value {

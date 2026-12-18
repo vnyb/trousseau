@@ -166,7 +166,8 @@ mod tests {
             .subkey(Algorithm::XChaCha20Poly1305)
     }
 
-    // NFR-4. A buffer that grew while it was filled would have another capacity.
+    // crate-baseline#NFR-4. A buffer that grew while it was filled would have
+    // another capacity.
     #[test]
     fn the_encryption_buffer_is_not_reallocated() {
         let context = Context::for_usage("test").unwrap();
@@ -178,7 +179,7 @@ mod tests {
         }
     }
 
-    // NFR-4: fails to compile if the buffer is not erased on drop.
+    // crate-baseline#NFR-4: fails to compile if the buffer is not erased on drop.
     #[test]
     fn the_decryption_buffer_is_erased_on_drop() {
         fn assert_erased<T: ZeroizeOnDrop>(_: &T) {}
@@ -188,7 +189,8 @@ mod tests {
         assert_eq!(buffer.len(), 100);
     }
 
-    // FR-3 and FR-6. Such lengths cannot be tested with real data.
+    // encryption#FR-3 and encryption#FR-6. Such lengths cannot be tested with real
+    // data.
     #[cfg(target_pointer_width = "64")]
     #[test]
     fn length_limits_are_those_of_the_format() {

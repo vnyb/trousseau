@@ -11,9 +11,10 @@ paths:
 - Say each thing once, in one file, and link to it from elsewhere.
 - Describe what exists. Mark clearly anything planned or undecided.
 - No marketing words, no emoji, no badge without a working target.
-- Use one term per concept. Terms defined in `spec.md` keep that meaning.
-- In `spec.md`, MUST, MUST NOT and MAY are requirement keywords. Never renumber
-  an existing requirement ID.
+- Use one term per concept. Terms defined in a `spec.md` keep that meaning.
+- In a `spec.md`, MUST, MUST NOT and MAY are requirement keywords. Never
+  renumber an existing requirement ID.
+- Files in `specs/` also follow `specs/README.md`.
 
 ## Formatting
 

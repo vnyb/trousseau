@@ -218,7 +218,7 @@ mod tests {
 
     use super::*;
 
-    // AC-1.3
+    // keyring#AC-1.3
     #[test]
     fn generating_a_key_reports_a_failing_random_source() {
         let result = Key::generate_with(|_| Err(RandomSourceFailed));
@@ -236,7 +236,7 @@ mod tests {
         assert_eq!(key.0.as_slice(), [0x42; KEY_LEN]);
     }
 
-    // AC-11.4
+    // encryption#AC-11.4
     #[test]
     fn derived_values_match_the_vectors() {
         let vectors: Value = serde_json::from_str(include_str!("../test-vectors/v1.json")).unwrap();
@@ -257,15 +257,15 @@ mod tests {
         }
     }
 
-    // NFR-4
+    // crate-baseline#NFR-4
     #[test]
     fn the_text_form_fits_the_capacity_reserved_for_it() {
         assert!(text_buffer().capacity() >= TEXT_LEN);
         assert_eq!(zeroed_key().to_text().expose().len(), TEXT_LEN);
     }
 
-    // NFR-4: fails to compile if a field is not erased on drop. The box is
-    // dereferenced, so that the type checked is that of its content.
+    // crate-baseline#NFR-4: fails to compile if a field is not erased on drop. The
+    // box is dereferenced, so that the type checked is that of its content.
     #[test]
     fn keys_and_subkeys_are_erased_on_drop() {
         fn assert_erased<T: ZeroizeOnDrop>(_: &T) {}
@@ -276,7 +276,8 @@ mod tests {
         assert_erased(&text_buffer());
     }
 
-    // NFR-4: fails to compile without the zeroize features of these crates.
+    // crate-baseline#NFR-4: fails to compile without the zeroize features of these
+    // crates.
     #[test]
     fn dependencies_erase_their_secrets_on_drop() {
         fn assert_erased<T: ZeroizeOnDrop>() {}

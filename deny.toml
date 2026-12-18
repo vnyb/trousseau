@@ -6,7 +6,7 @@ all-features = true
 [advisories]
 yanked = "deny"
 
-# Permissive licences only (NFR-12), and only those in use.
+# Permissive licences only (crate-baseline#NFR-12), and only those in use.
 [licenses]
 allow = ["Apache-2.0", "MIT"]
 

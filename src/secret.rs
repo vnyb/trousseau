@@ -2,7 +2,8 @@ use std::fmt;
 
 use zeroize::Zeroizing;
 
-/// How much stack to erase after a computation on secrets (NFR-4).
+/// How much stack to erase after a computation on secrets
+/// (crate-baseline#NFR-4).
 ///
 /// Dependencies leave copies of secrets on the stack. Each computation on secrets
 /// is therefore in a function that is never inlined, and its caller then calls
@@ -81,7 +82,7 @@ mod tests {
 
     fn assert_erased<T: ZeroizeOnDrop>(_: &T) {}
 
-    // NFR-4: fails to compile if a field is not erased on drop.
+    // crate-baseline#NFR-4: fails to compile if a field is not erased on drop.
     #[test]
     fn secrets_are_erased_on_drop() {
         let bytes = SecretBytes::new(Zeroizing::new(b"text".to_vec()));
@@ -90,7 +91,7 @@ mod tests {
         assert_erased(&text.0);
     }
 
-    // NFR-4
+    // crate-baseline#NFR-4
     #[test]
     fn valid_text_keeps_its_buffer() {
         let bytes = SecretBytes::new(Zeroizing::new(b"text".to_vec()));
@@ -100,7 +101,8 @@ mod tests {
         assert_eq!(text.expose(), "text");
     }
 
-    // NFR-4: fails to compile if the refused bytes are not erased on drop.
+    // crate-baseline#NFR-4: fails to compile if the refused bytes are not erased on
+    // drop.
     #[test]
     fn invalid_text_is_given_back_to_be_erased() {
         let bytes = SecretBytes::new(Zeroizing::new(b"text \xff".to_vec()));
