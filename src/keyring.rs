@@ -368,7 +368,7 @@ mod tests {
             .collect()
     }
 
-    // AC-3.3
+    // encryption#AC-3.3
     #[test]
     fn encrypting_reports_a_failing_random_source() {
         let context = Context::for_usage("test").unwrap();
@@ -376,7 +376,7 @@ mod tests {
         assert_eq!(result.unwrap_err(), EncryptError::RandomSource);
     }
 
-    // AC-3.3
+    // encryption#AC-3.3
     #[test]
     fn reencrypting_reports_a_failing_random_source() {
         let keyring = keyring(KEY_A);
@@ -389,7 +389,8 @@ mod tests {
         );
     }
 
-    // FR-3 and FR-9: with the nonce of a vector, encryption gives its ciphertext.
+    // encryption#FR-3 and encryption#FR-9: with the nonce of a vector, encryption
+    // gives its ciphertext.
     #[test]
     fn encryption_matches_the_vectors() {
         let vectors: Value = serde_json::from_str(include_str!("../test-vectors/v1.json")).unwrap();

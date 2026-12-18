@@ -68,7 +68,7 @@ paths:
 - Unit tests sit in a `tests` module beside the code. Tests of the public API go
   in `tests/`.
 - Name a test after the behaviour it checks. When it covers an acceptance
-  criterion, cite it: `// AC-4.3`.
+  criterion, cite it: `// encryption#AC-4.3`.
 - Test the failures as much as the successes, and match the exact error variant.
 - Use property tests for round trips and parsers.
 - Published test vectors are never edited. A failing vector means the code is

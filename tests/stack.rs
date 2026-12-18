@@ -1,4 +1,5 @@
-//! The stack is erased after each computation on secrets (NFR-4).
+//! The stack is erased after each computation on secrets
+//! (crate-baseline#NFR-4).
 //!
 //! Linux lets a process read its own memory as a file, without unsafe code.
 #![cfg(target_os = "linux")]

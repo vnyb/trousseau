@@ -1,8 +1,9 @@
 # Ciphertext format
 
 This document describes format version 1 byte by byte, so that another
-implementation can read and write it (FR-9). [The specification](spec.md) gives
-the requirements, the terms and the threat model.
+implementation can read and write it (encryption#FR-9). The
+[specifications](specs/README.md) give the requirements, the terms and the
+threat model.
 
 > **Status: final.** Version 1 never changes. New algorithms can be added to it.
 
@@ -71,12 +72,12 @@ identifier of a removed version or algorithm MUST NOT be used again.
 
 The text form of a key is `trousseau_key_` followed by the 32 bytes of the key
 in base64url without padding. It is always 57 characters long: 14 for the prefix
-and 43 for the key. Any other text MUST be refused (FR-1).
+and 43 for the key. Any other text MUST be refused (keyring#FR-1).
 
 The decoding rules are those of the [text form](#text-form) of ciphertexts. The
 prefix is case-sensitive. Its purpose is to let people and secret scanners
 recognise a leaked key. Encoding and decoding MUST take a time independent of
-the key (NFR-6).
+the key (crate-baseline#NFR-6).
 
 The text form has no checksum, so a mistyped key can be read as another key.
 Compare the key IDs after copying a key.
@@ -145,7 +146,7 @@ here. From a 32-byte subkey and a 24-byte nonce:
    nonce, the authenticated data and the plaintext.
 
 The nonce MUST be 24 bytes from the operating system's random source, new for
-each encryption (FR-3).
+each encryption (encryption#FR-3).
 
 A plaintext can be at most 274,877,906,816 bytes long. This is 64 bytes less
 than RFC 8439 allows, because some libraries cannot reach its last block. An
@@ -168,7 +169,7 @@ words 0 to 3, then words 12 to 15, in little-endian.
 ## Encrypting
 
 The context is checked before these steps, when it is built. An invalid one has
-its own error (FR-5).
+its own error (encryption#FR-5).
 
 1. Refuse a plaintext that is too long for the algorithm.
 2. Build the header from the version, the algorithm of the keyring and the key
@@ -181,10 +182,10 @@ its own error (FR-5).
 ## Decrypting
 
 As for encryption, the context is already checked. A keyring never holds two
-keys with the same key ID (FR-2), so step 6 finds at most one.
+keys with the same key ID (keyring#FR-2), so step 6 finds at most one.
 
 Apply these steps in order and stop at the first error. The errors are those of
-FR-6.
+encryption#FR-6.
 
 1. If the input is text, decode it. If that fails: malformed data.
 2. If there are fewer than 2 bytes: malformed data.
@@ -204,8 +205,9 @@ own.
 
 ## Reading without a key
 
-The header can be read without a key (FR-7), but it is not authenticated. Text
-is decoded entirely first, and text that cannot be decoded is malformed.
+The header can be read without a key (keyring#FR-7), but it is not
+authenticated. Text is decoded entirely first, and text that cannot be decoded
+is malformed.
 
 | Field | Error if it cannot be read |
 |---|---|
@@ -263,12 +265,12 @@ subkeys of a new algorithm to `keys`.
 
 | List | Content | Expected result |
 |---|---|---|
-| `keys` | Keys, with their text form, key ID and subkeys | The same derived values (AC-11.4) |
-| `valid` | Ciphertexts, with everything used to make them | The plaintext (AC-9.1) |
-| `invalid` | Ciphertexts to refuse, with a keyring and a context | The error in `error` (FR-6, AC-9.2) |
-| `invalid_keys` | Texts that are not the text form of a key | Refused (AC-1.2) |
-| `invalid_contexts` | Contexts outside the limits | Refused when built (AC-5.5) |
-| `headers` | Ciphertexts read without a key | Each field, or its `error` (FR-7) |
+| `keys` | Keys, with their text form, key ID and subkeys | The same derived values (encryption#AC-11.4) |
+| `valid` | Ciphertexts, with everything used to make them | The plaintext (encryption#AC-9.1) |
+| `invalid` | Ciphertexts to refuse, with a keyring and a context | The error in `error` (encryption#FR-6, encryption#AC-9.2) |
+| `invalid_keys` | Texts that are not the text form of a key | Refused (keyring#AC-1.2) |
+| `invalid_contexts` | Contexts outside the limits | Refused when built (encryption#AC-5.5) |
+| `headers` | Ciphertexts read without a key | Each field, or its `error` (keyring#FR-7) |
 
 - `key`, `key_id`, `subkeys`, `nonce`, `plaintext`, `bytes` and
   `authenticated_data` are in hexadecimal. In `valid`, `key` is the name of a
@@ -284,7 +286,7 @@ subkeys of a new algorithm to `keys`.
   `context-boundary-moved` was encrypted for usage `ab` and record `c`.
 - `key_id` in an `invalid` vector is the one that the unknown key error states.
 
-The names in `error` stand for the errors of FR-6:
+The names in `error` stand for the errors of encryption#FR-6:
 
 | Name | Error |
 |---|---|
@@ -295,8 +297,8 @@ The names in `error` stand for the errors of FR-6:
 | `authentication` | Failed authentication |
 | `invalid-text` | Invalid text |
 
-Applications cannot choose a nonce (FR-3). Only the library's own tests can use
-the `valid` vectors to check encryption.
+Applications cannot choose a nonce (encryption#FR-3). Only the library's own
+tests can use the `valid` vectors to check encryption.
 
 ## Adding an algorithm or a version
 
@@ -306,7 +308,8 @@ A new algorithm needs, in this document:
 - the layout after the header, and the longest plaintext;
 - test vectors, including some to refuse, and its subkey for each key of `keys`.
 
-It MUST meet NFR-1 and NFR-2. It does not change the format version.
+It MUST meet encryption#NFR-1 and encryption#NFR-2. It does not change the
+format version.
 
 Subkeys do not depend on the format version. For that to stay safe, these rules
 apply to every version:
@@ -317,4 +320,5 @@ apply to every version:
 - the `info` and the length of the key ID never change.
 
 Any other change to the binary form, the authenticated data or the context
-limits needs a new format version. FR-9 says when a release may write it.
+limits needs a new format version. encryption#FR-9 says when a release may write
+it.

@@ -2,20 +2,28 @@
 
 Rust library crate that encrypts secrets before an application stores them.
 
-- `spec.md` says what to build. It may change, and some choices are still
-  open.
+- `specs/` says what to build and why (`spec.md`), and how (`design.md`), with
+  one directory per feature. `specs/README.md` holds the conventions.
 - `format.md` describes the ciphertext format byte by byte. Its test vectors are
   in `test-vectors/`. Version 1 is final: never change it, nor the existing
   values of its vectors.
 - `src/` holds the crate and `tests/` the tests of its public API.
 
-## Working with the spec
+## Working with the specs
 
-- Read `spec.md` before designing, writing or reviewing code. Read `format.md`
-  too for anything that touches ciphertexts, keys or contexts.
-- If the spec is silent, ambiguous or seems wrong, ask. Do not settle the point
-  in code, and do not edit `spec.md` unless asked.
-- Cite requirement IDs (`FR-3`, `AC-3.1`, `NFR-5`) in plans, reviews and tests.
+- Before designing, writing or reviewing code, read
+  `specs/crate-baseline/spec.md`, then the spec and design of the feature and
+  the specs in its `depends-on`. Read `format.md` too for anything that touches
+  ciphertexts, keys or contexts.
+- Merging into `main` approves a spec or a design. Implement a new or changed
+  behaviour only once its `spec.md` and `design.md` are in `origin/main`. Never
+  merge a pull request: the user does.
+- Write specs with `/write-spec` and designs with `/write-design`. Have
+  `security-officer` review both before the merge.
+- If a spec is silent, ambiguous or seems wrong, ask. Do not settle the point in
+  code, and do not edit `specs/` unless asked.
+- Cite requirement IDs with their slug (`encryption#FR-3`, `encryption#AC-3.1`,
+  `crate-baseline#NFR-5`) in plans, reviews and tests.
 
 ## Commands
 
@@ -28,6 +36,13 @@ cargo nextest run --all-features
 cargo test --doc --all-features   # nextest does not run doctests
 RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --all-features
 cargo deny check                  # advisories, licences, sources
+```
+
+Before a release, this must pass too. It lists the acceptance criteria without a
+test:
+
+```sh
+cargo test --test specs -- --ignored
 ```
 
 ## Rules

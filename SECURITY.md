@@ -31,17 +31,19 @@ security advisory, which credits you unless you prefer otherwise.
 
 Only the latest release receives security fixes.
 
-The [specification](spec.md#fr-9-format-stability) says what happens to stored
-data if a ciphertext format version or an algorithm becomes unsafe.
+The [encryption specification](specs/encryption/spec.md#fr-9-format-stability)
+says what happens to stored data if a ciphertext format version or an algorithm
+becomes unsafe.
 
 ## Scope
 
-The [threat model](spec.md#4-threat-model) lists what the library protects
-against and what it does not. A report is in scope if it shows that:
+The [threat model](specs/crate-baseline/spec.md#4-threat-model) lists what the
+library protects against and what it does not. A report is in scope if it shows
+that:
 
 - a protection in the threat model fails;
-- a [security requirement](spec.md#6-security-requirements) is not met, such as
-  a secret in an error message or a panic on untrusted input;
+- a security requirement of the [specifications](specs/README.md) is not met,
+  such as a secret in an error message or a panic on untrusted input;
 - the [ciphertext format](format.md) has a flaw, even if the code follows it.
 
 The limits stated in the threat model are not vulnerabilities. If the

@@ -1,4 +1,4 @@
-//! Debug output and error messages reveal no secret (NFR-3).
+//! Debug output and error messages reveal no secret (crate-baseline#NFR-3).
 
 mod common;
 
@@ -10,7 +10,8 @@ use trousseau::{
     KeyringError, ReencryptError,
 };
 
-// NFR-3. The exact output is compared, so that nothing can be added unnoticed.
+// crate-baseline#NFR-3. The exact output is compared, so that nothing can be
+// added unnoticed.
 #[test]
 fn debug_output_shows_only_public_values() {
     let keyring = keyring(KEY_A, &[KEY_B]);
@@ -43,7 +44,7 @@ fn debug_output_shows_only_public_values() {
     assert_eq!(format!("{:?}", Algorithm::default()), "XChaCha20Poly1305");
 }
 
-// NFR-3
+// crate-baseline#NFR-3
 #[test]
 fn the_debug_output_of_an_invalid_ciphertext_shows_no_data() {
     let ciphertext = Ciphertext::from_bytes(&[1, 0xab, 0xcd]).unwrap();
@@ -53,7 +54,8 @@ fn the_debug_output_of_an_invalid_ciphertext_shows_no_data() {
     );
 }
 
-// NFR-3. Errors hold nothing but a key ID, so their messages are fixed.
+// crate-baseline#NFR-3. Errors hold nothing but a key ID, so their messages are
+// fixed.
 #[test]
 fn error_messages_are_fixed_texts() {
     let key_id = key(KEY_A).id();
@@ -108,7 +110,7 @@ fn error_messages_are_fixed_texts() {
     }
 }
 
-// NFR-3
+// crate-baseline#NFR-3
 #[test]
 fn a_refused_key_is_not_in_the_error() {
     let error = Key::from_text("trousseau_key_hidden").unwrap_err();
