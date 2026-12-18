@@ -97,6 +97,32 @@ fn a_key_given_twice_for_decryption_is_refused() {
     assert_eq!(result.unwrap_err(), KeyringError::DuplicateKey);
 }
 
+// keyring#FR-2
+#[test]
+fn the_order_of_decryption_only_keys_has_no_effect() {
+    let context = context("test", None);
+    let other = Key::generate().unwrap().to_text();
+    let decryption_only = [KEY_B, other.expose()];
+    let ciphertexts =
+        decryption_only.map(|text| keyring(text, &[]).encrypt(SECRET, &context).unwrap());
+
+    let [first, second] = decryption_only;
+    for keyring in [
+        keyring(KEY_A, &[first, second]),
+        keyring(KEY_A, &[second, first]),
+    ] {
+        assert_eq!(keyring.current_key_id(), key(KEY_A).id());
+        assert_eq!(
+            keyring.key_ids().collect::<HashSet<_>>(),
+            HashSet::from([KEY_A, first, second].map(|text| key(text).id()))
+        );
+        for ciphertext in &ciphertexts {
+            let secret = keyring.decrypt(ciphertext, &context).unwrap();
+            assert_eq!(secret.expose(), SECRET.as_bytes());
+        }
+    }
+}
+
 // encryption#AC-3.1
 #[test]
 fn encryption_uses_only_the_current_key() {
