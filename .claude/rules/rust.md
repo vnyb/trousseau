@@ -33,7 +33,7 @@ paths:
   the content.
 - Reserve the full capacity of a secret buffer up front: a reallocation leaves
   an unerased copy behind.
-- Compare secret values with `subtle`, never with `==`. Do not branch or index
+- Compare secret values with `ctutils`, never with `==`. Do not branch or index
   on secret data.
 - Never write a cryptographic primitive. Use a maintained library, and take
   randomness from the operating system, with its failure returned as an error.

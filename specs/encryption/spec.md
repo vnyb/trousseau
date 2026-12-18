@@ -46,7 +46,7 @@ XChaCha20-Poly1305) is refused with its own error. The API documentation MUST
 say that the plaintext and the ciphertext are held entirely in memory, and tell
 the caller to limit the size of untrusted data before passing it.
 
-- AC-3.1: **Given** B as the current key and A as a decryption-only key,
+- AC-3.1: **Given** B as the current key and A as a secondary key,
   **when** data is encrypted, **then** a keyring holding only B decrypts it and
   a keyring holding only A does not.
 - AC-3.2: **Given** one plaintext and one context, **when** it is encrypted
@@ -66,7 +66,7 @@ plaintext before authentication succeeds.
 
 - AC-4.1: **Given** any plaintext, **when** it is encrypted then decrypted with
   the same keyring and context, **then** the same plaintext is obtained.
-- AC-4.2: **Given** A as the current key and B as a decryption-only key,
+- AC-4.2: **Given** A as the current key and B as a secondary key,
   **when** data encrypted under B is decrypted, **then** it succeeds.
 - AC-4.3: **Given** a ciphertext, as bytes or as text, with any single byte
   changed, or truncated, or extended, **when** it is decrypted, **then** it
@@ -203,7 +203,7 @@ key compromise (see the threat model in `crate-baseline`). It MUST also tell the
 caller to replace the stored ciphertext only if it has not changed since it was
 read, or a newer secret could be lost.
 
-- AC-10.1: **Given** B as the current key and A as a decryption-only key,
+- AC-10.1: **Given** B as the current key and A as a secondary key,
   **when** data encrypted under A is re-encrypted, **then** a keyring holding
   only B decrypts the result, with the same context, to the same plaintext.
 - AC-10.2: **Given** a ciphertext already under the current key, **when** it is
@@ -229,8 +229,9 @@ several algorithms. The key ID does not depend on the algorithm.
 
 Subkeys and key IDs MUST be derived with HKDF-SHA-256 (RFC 5869), using both
 its extract and expand steps, without a salt. Each use MUST have its own fixed
-`info` value, documented with the ciphertext format: one for each algorithm, and
-one for the key ID. A subkey is 256 bits long.
+`info` value, documented with the format that uses it: one for each encryption
+algorithm, one for each fingerprint algorithm (`fingerprints#FR-10`), and one
+for the key ID. A subkey is 256 bits long.
 
 - AC-11.1: **Given** a keyring built without choosing an algorithm, **when**
   data is encrypted, **then** the ciphertext states XChaCha20-Poly1305.

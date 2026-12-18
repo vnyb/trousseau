@@ -20,6 +20,8 @@ specs/
 - [`keyring`](keyring/spec.md): keys, keyrings and key IDs.
 - [`encryption`](encryption/spec.md): encryption, decryption, contexts,
   ciphertexts and re-encryption.
+- [`fingerprints`](fingerprints/spec.md): recognising a value without storing
+  it.
 
 Every other spec depends on `crate-baseline`. It has no `design.md`: a decision
 that applies to the whole crate goes in the design of `keyring`, on which the

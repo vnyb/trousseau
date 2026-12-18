@@ -64,8 +64,10 @@
   - a feature or an algorithm that needs its own subkey has to derive it when
     the keyring is built;
   - a keyring cannot give its keys back;
-  - a leaked subkey is as serious as a leaked key for the data of its algorithm:
-    it decrypts and forges. It gives neither the key nor the other subkeys.
+  - a leaked subkey is as serious as a leaked key for its own use. That of an
+    encryption algorithm decrypts and forges. That of a fingerprint algorithm
+    tests guesses and makes fingerprints. It gives neither the key nor the other
+    subkeys.
 
 ### D-5: Keys are found by an ordered search on their ID
 
@@ -80,6 +82,17 @@
   very slowly with the number of keys, and it needs no randomness.
 - **Consequences**: the lookup time depends on the key IDs. This is safe because
   they are public.
+
+### D-6: Keys other than the current one are "secondary"
+
+- **Context**: such a key decrypts and finds fingerprints, and can be older or
+  newer than the current key (FR-2).
+- **Rejected**:
+  - "decryption-only": wrong, because the key also serves to find fingerprints;
+  - "previous": wrong for a new key that is deployed before it becomes current.
+- **Decision**: "secondary", in the specs and in the API.
+- **Consequences**: the name does not say what the key is for, so the
+  documentation has to.
 
 ## 2. Requirements without a test
 

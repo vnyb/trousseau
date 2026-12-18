@@ -7,10 +7,11 @@ depends-on: []
 ## 1. Purpose
 
 A Rust library that encrypts secrets before an application stores them, and
-decrypts them when it reads them back. It supports key rotation and binds each
-ciphertext to its intended use. It must be hard to misuse: the only
-cryptographic parameter the caller can choose is the algorithm, from a closed
-list of safe ones, and it has a default.
+decrypts them when it reads them back. It also computes keyed fingerprints,
+which recognise a value without storing it. It supports key rotation, and binds
+each ciphertext and fingerprint to its intended use. It must be hard to misuse:
+the only cryptographic parameters the caller can choose are the algorithms, from
+closed lists of safe ones, and each has a default.
 
 ## 2. Non-goals
 
@@ -40,6 +41,9 @@ It does not protect against:
   the key ID;
 - a compromised application process.
 
+The threat model of [`fingerprints`](../fingerprints/spec.md#4-threat-model)
+adds what fingerprints protect and reveal.
+
 ## 5. Functional requirements
 
 None.
@@ -47,14 +51,16 @@ None.
 ## 6. Security requirements
 
 - NFR-3: No error, debug output or log contains a key, a secret value derived
-  from one, a plaintext, a ciphertext or a context. The format version,
-  algorithm and key ID of a ciphertext are allowed.
-- NFR-4: Keys, every value derived from them except key IDs, and plaintexts held
-  by the library are erased from memory when no longer used, except copies it
-  does not control.
+  from one, a plaintext, a ciphertext, a context, a value to fingerprint, its
+  usage or the result of a fingerprint. The format version, algorithm and key ID
+  of a ciphertext or fingerprint are allowed.
+- NFR-4: Keys, every value derived from them except key IDs and fingerprints,
+  plaintexts, and values to fingerprint held by the library are erased from
+  memory when no longer used, except copies it does not control.
 - NFR-5: No input causes a panic, whatever its content or length.
-- NFR-6: Authentication checks, key encoding and key decoding take a time
-  independent of the secret values.
+- NFR-6: Authentication checks, key encoding, key decoding and the computation
+  of fingerprints take a time independent of the secret values, other than the
+  length of a value to fingerprint.
 
 ## 7. Quality requirements
 
