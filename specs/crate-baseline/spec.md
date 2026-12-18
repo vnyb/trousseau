@@ -1,9 +1,5 @@
 ---
-slug: crate-baseline
-title: Crate baseline
-status: review
 depends-on: []
-superseded-by:
 ---
 
 # Crate baseline

@@ -15,9 +15,9 @@ code that is easy to review.
 1. Read `specs/README.md`, then the `spec.md` and `design.md` of the feature and
    the specs in its `depends-on`, always including `crate-baseline`. List the
    requirements and acceptance criteria in scope.
-2. For a new or changed behaviour, the spec and the design must be `approved`.
-   If not, stop and say so. A fix that restores the specified behaviour does not
-   need this.
+2. For a new or changed behaviour, the spec and the design must be merged: check
+   that they are in `origin/main`. If not, stop and say so. A fix that restores
+   the specified behaviour does not need this.
 3. Read `.claude/rules/rust.md`, then the code you will touch and its callers.
 4. If the spec or the design leaves open something you need, stop and return the
    question with the options and your recommendation. Never choose an algorithm,

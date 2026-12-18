@@ -1,7 +1,7 @@
 # Specifications
 
 This project follows spec driven development: a feature is implemented only once
-its specification and its design are approved.
+its specification and its design are merged into `main`.
 
 ## Layout
 
@@ -39,8 +39,8 @@ version.
 Specs and designs describe the target state, never the change that leads to it.
 They must read correctly to someone who knows nothing of earlier versions. The
 change itself is in the `git diff`, so they hold no dates and no changelog. Only
-the implementation plan of a design is transitional: it becomes `None.` once the
-design is `implemented`.
+the implementation plan of a design is transitional: it becomes `None.` once
+every step is done.
 
 ## Slugs
 
@@ -81,37 +81,51 @@ Rules:
 - An ID is never renumbered or reused. A new item takes the number after the
   highest one ever used in its series. Gaps are normal: `crate-baseline`,
   `keyring` and `encryption` share out one original series.
+- An acceptance criterion whose meaning changes is removed, and a new one takes
+  its place. Otherwise the old test would still cite it, and the change would
+  look implemented. A rewording keeps its ID.
 - A removed requirement or reversed decision keeps only its struck-through ID
   and the reason or replacement: `~~FR-4~~: replaced by FR-9`.
 - A resolved question is deleted once its answer is written where it belongs.
   Its number goes on a `Retired: Q-1, Q-3.` line under "Open questions".
 
-## Status
+## Approval
 
-The front matter of each file has a `status`:
+No file states its own status. Git and the tests give it:
 
-- `draft`: being written.
-- `review`: complete, waiting for approval.
-- `approved`: accepted, implementation may start. Every open question is
-  resolved or explicitly deferred.
-- `implemented`: the code matches the document.
-- `deprecated`: the feature is being removed (`spec.md` only).
-- `superseded`: replaced by the spec named in `superseded-by`.
+- **Proposed**: in an open pull request.
+- **Approved**: merged into `main`. Only the maintainer merges.
+- **Implemented**: every acceptance criterion is cited by a test.
 
-Only the maintainer sets `approved` and `implemented`. A design cannot be
-approved before its spec.
+A spec or a design is merged only when it is complete, and each open question is
+resolved or explicitly deferred.
 
-`depends-on` lists the specs to read before this one.
+`main` can therefore describe a behaviour that is not coded yet. To know what a
+published version does, read the specs at its tag.
+
+`tests/specs.rs` compares the IDs in `specs/` with those cited elsewhere. An
+unknown ID always fails. This command lists the criteria without a test, and the
+removed ones that the code still cites. It must pass before a release:
+
+```sh
+cargo test --test specs -- --ignored
+```
+
+It does not show that a test is right, only that it exists. Reviews check the
+rest, including the `NFR`s.
+
+In the front matter of a `spec.md`, `depends-on` lists the specs to read before
+it.
 
 ## Workflow
 
-1. Write `spec.md` from the template, or amend it and set it back to `draft`.
-2. Have `security-officer` review it, resolve the open questions, then get it
-   approved.
-3. Do the same with `design.md`.
-4. Implement, citing requirement IDs in the tests.
-5. Once the code matches both files, the maintainer sets them to `implemented`.
+1. Open a pull request with `spec.md` and `design.md`, written from the
+   templates or amended. Have `security-officer` review both.
+2. The maintainer merges it, which approves them.
+3. Open a second pull request with the code and its tests, which cite the
+   requirement IDs. It can also correct the design, if the implementation shows
+   that it has to change.
 
-A spec, its design and its code never disagree on the main branch: change them
-in the same pull request. A fix that restores the specified behaviour needs no
-change to the spec.
+A fix that restores the specified behaviour needs only the code and its test. To
+remove a feature, delete its directory in the pull request that removes its
+code.

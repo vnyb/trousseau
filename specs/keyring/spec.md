@@ -1,9 +1,5 @@
 ---
-slug: keyring
-title: Keys and keyring
-status: review
 depends-on: [crate-baseline]
-superseded-by:
 ---
 
 # Keys and keyring

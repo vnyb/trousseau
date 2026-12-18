@@ -1,9 +1,3 @@
----
-slug: <slug>
-title: <Title>, design
-status: draft
----
-
 # <Title>, design
 
 <!--
@@ -66,7 +60,7 @@ addresses it, and the test that shows it.
 
 ## 8. Implementation plan
 
-<!-- Ordered steps, each testable on its own. "None." once implemented. -->
+<!-- Ordered steps, each testable on its own. "None." once all are done. -->
 
 1. [ ] <Step> (FR-1)
 

@@ -1,9 +1,5 @@
 ---
-slug: <slug>
-title: <Title>
-status: draft
 depends-on: [crate-baseline]
-superseded-by:
 ---
 
 # <Title>
@@ -67,6 +63,6 @@ Include the limits, the error cases and what the API documentation must say.
 
 ## 8. Open questions
 
-<!-- Resolved or explicitly deferred before the status becomes "approved". -->
+<!-- Resolved or explicitly deferred before the spec is merged. -->
 
 - [ ] Q-1: <Question, with the options and a recommendation.>

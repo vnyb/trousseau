@@ -62,11 +62,12 @@ relies on, and check it at the source rather than from memory.
   applies, appears in the traceability.
 - Every ID cited exists, and no requirement is introduced.
 - Nothing contradicts `format.md`.
-- Every undecided point is an open question.
+- Every undecided point is an open question, resolved or explicitly deferred
+  before the merge.
 
 ## 5. Report
 
 State the file written, the decisions added or superseded, the questions left,
 and any requirement to amend. Recommend a review by `security-officer`.
 
-Never set `approved` or `implemented`: propose it. Do not commit unless asked.
+Merging approves the design, so never merge it. Do not commit unless asked.

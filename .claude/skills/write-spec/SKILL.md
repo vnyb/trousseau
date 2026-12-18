@@ -46,8 +46,8 @@ For a new spec, follow the template. To amend one:
 - keep every existing ID, and give new items the number after the highest ever
   used in their series;
 - reduce a removed requirement to its struck-through ID and the reason;
+- if the meaning of an acceptance criterion changes, remove it and add another;
 - move the number of a resolved question to the `Retired:` line;
-- set `status` back to `draft`;
 - leave unrelated sections alone.
 
 In both cases:
@@ -59,7 +59,7 @@ In both cases:
 
 ## 5. Check
 
-- The front matter is complete and `slug` is the directory name.
+- `depends-on` lists every spec to read before this one.
 - Each `FR` has at least one acceptance criterion, with an observable result.
 - Each `NFR` can be verified.
 - IDs are unique, and existing ones are unchanged.
@@ -70,7 +70,7 @@ In both cases:
 ## 6. Report
 
 State the file written, the IDs added, changed or removed, the open questions
-that block approval, and the ideas set aside for `design.md`. Recommend a review
-by `security-officer`.
+that block the merge, and the ideas set aside for `design.md`. Recommend a
+review by `security-officer`.
 
-Never set `approved` or `implemented`: propose it. Do not commit unless asked.
+Merging approves the spec, so never merge it. Do not commit unless asked.

@@ -1,9 +1,5 @@
 ---
-slug: encryption
-title: Encryption
-status: review
 depends-on: [crate-baseline, keyring]
-superseded-by:
 ---
 
 # Encryption

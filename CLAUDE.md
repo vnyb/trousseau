@@ -15,10 +15,11 @@ Rust library crate that encrypts secrets before an application stores them.
   `specs/crate-baseline/spec.md`, then the spec and design of the feature and
   the specs in its `depends-on`. Read `format.md` too for anything that touches
   ciphertexts, keys or contexts.
-- Implement a new or changed behaviour only once its `spec.md` and `design.md`
-  are `approved`. Only the user sets `approved` and `implemented`.
+- Merging into `main` approves a spec or a design. Implement a new or changed
+  behaviour only once its `spec.md` and `design.md` are in `origin/main`. Never
+  merge a pull request: the user does.
 - Write specs with `/write-spec` and designs with `/write-design`. Have
-  `security-officer` review both before approval.
+  `security-officer` review both before the merge.
 - If a spec is silent, ambiguous or seems wrong, ask. Do not settle the point in
   code, and do not edit `specs/` unless asked.
 - Cite requirement IDs with their slug (`encryption#FR-3`, `encryption#AC-3.1`,
@@ -35,6 +36,13 @@ cargo nextest run --all-features
 cargo test --doc --all-features   # nextest does not run doctests
 RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --all-features
 cargo deny check                  # advisories, licences, sources
+```
+
+Before a release, this must pass too. It lists the acceptance criteria without a
+test:
+
+```sh
+cargo test --test specs -- --ignored
 ```
 
 ## Rules
