@@ -5,6 +5,9 @@ implementation can read and write it (encryption#FR-9). The
 [specifications](specs/README.md) give the requirements, the terms and the
 threat model.
 
+It also describes the format of [fingerprints](#fingerprints), which has its own
+series of versions.
+
 > **Status: final.** Version 1 never changes. New algorithms can be added to it.
 
 MUST, MUST NOT and MAY are to be interpreted as described in RFC 2119 and RFC
@@ -60,6 +63,21 @@ A reader MUST refuse as malformed:
 |---|---|---|
 | `0x00` | Never assigned | None |
 | `0x01` | XChaCha20-Poly1305 | `"trousseau/subkey/xchacha20-poly1305"` |
+| `0xff` | Never assigned | None |
+
+Fingerprints have separate series. The same value in two series has two
+unrelated meanings.
+
+| Fingerprint version | Meaning |
+|---|---|
+| `0x00` | Never assigned |
+| `0x01` | The section [fingerprints](#fingerprints) |
+| `0xff` | Never assigned |
+
+| Fingerprint algorithm identifier | Algorithm | `info` of the subkey |
+|---|---|---|
+| `0x00` | Never assigned | None |
+| `0x01` | HMAC-SHA-256 | `"trousseau/subkey/fingerprint/hmac-sha-256"` |
 | `0xff` | Never assigned | None |
 
 All other values are unassigned and unsupported. The test vectors use `0xff` as
@@ -322,3 +340,156 @@ apply to every version:
 Any other change to the binary form, the authenticated data or the context
 limits needs a new format version. encryption#FR-9 says when a release may write
 it.
+
+## Fingerprints
+
+A fingerprint recognises a value without storing it
+([specification](specs/fingerprints/spec.md)). This section describes version 1
+of its format, so that another implementation can compute the same ones
+(fingerprints#FR-8). Version 1 never changes once a release of this library
+contains it. New algorithms can be added to it.
+
+The [conventions](#conventions) and the [keys](#keys) are those of ciphertexts.
+
+### Fingerprint layout
+
+A fingerprint is always 50 bytes long, whatever its algorithm.
+
+| Offset | Length | Field | Version 1 with HMAC-SHA-256 |
+|---|---|---|---|
+| 0 | 1 | Fingerprint version | `0x01` |
+| 1 | 1 | Fingerprint algorithm identifier | `0x01` |
+| 2 | 16 | Key ID | See [key ID](#key-id) |
+| 18 | 32 | Result | Full output of the algorithm |
+
+The versions and algorithms are in [identifiers](#identifiers). The first three
+fields are public and not authenticated.
+
+The text form is always 67 characters long. Its encoding and decoding rules are
+those of the [text form](#text-form) of ciphertexts.
+
+### Usage and value
+
+| Part | Length | Encoding |
+|---|---|---|
+| Usage | 1 to 255 | Raw bytes, UTF-8 if it is text |
+| Value | 0 or more | Raw bytes, UTF-8 if it is text |
+
+A usage outside these limits MUST be refused before any computation. Nothing is
+normalised, trimmed or changed in case. Text that cannot be encoded in UTF-8,
+such as a lone surrogate in a JavaScript string, MUST be refused, never
+replaced, in a value as in a usage: two different texts would have the same
+fingerprint.
+
+A usage is not a [context](#context). It has no record identifier, and an
+implementation MUST NOT accept one with it (fingerprints#FR-2).
+
+### Computing a fingerprint
+
+1. Derive the 32-byte subkey of the key for the fingerprint algorithm, as in
+   [derivation](#derivation), with the `info` given in
+   [identifiers](#identifiers). The key is never used directly.
+2. Compute HMAC-SHA-256 (RFC 2104) with the subkey as its key, over this input:
+
+   ```text
+   usage length || usage || value
+   ```
+
+   The usage length is on 1 byte. The value comes last, without its length.
+3. Output the version, the algorithm identifier, the key ID and the 32 bytes of
+   the result, which is not truncated.
+
+The encoding is unambiguous: the usage follows its length, and the value is all
+that remains. The version, the algorithm identifier and the key ID are not part
+of the input.
+
+The fingerprint to store is made under the current key, with the algorithm of
+the keyring. A search uses those made under every key of the keyring, with every
+supported algorithm (fingerprints#FR-3).
+
+### Reading a fingerprint
+
+Apply these steps in order and stop at the first error. The errors are those of
+fingerprints#FR-5. No key is needed.
+
+1. If the input is text, decode it entirely. If that fails: malformed data,
+   whatever version the text seems to state. An implementation MAY also report
+   data that its platform cannot hold as malformed, whatever its version.
+2. If there are fewer than 2 bytes: malformed data, whatever the first one is.
+3. If the fingerprint version is not supported: unsupported format version,
+   stating that version.
+4. If the algorithm identifier is not supported: unsupported algorithm, stating
+   that identifier.
+5. If the length is not 50 bytes: malformed data.
+
+Reading does not show that a key of the keyring produced the fingerprint. Two
+fingerprints MUST be compared in a time that does not depend on where they
+differ (fingerprints#FR-6).
+
+### Fingerprint example
+
+This is the vector `email`. The key is fixed and fake: never use it.
+
+```text
+key                000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+key ID             eec80030debc29a549d6841c1caa16cd
+subkey             13ff48a7a22ccedcd9b0b01a35e624f84ba342468cb7ee2afab38cfd783b1288
+
+usage              "account-by-email"
+value              "user@example.com"
+
+HMAC input
+  usage            10 6163636f756e742d62792d656d61696c
+  value            75736572406578616d706c652e636f6d
+
+fingerprint
+  version          01
+  algorithm        01
+  key ID           eec80030debc29a549d6841c1caa16cd
+  result           beeb523dd50951c0011d3504cb51b7443cff6f7129304d3ee33a3da79296253e
+
+fingerprint as text
+  AQHuyAAw3rwppUnWhBwcqhbNvutSPdUJUcABHTUEy1G3RDz_b3EpME0-4zo9p5KWJT4
+```
+
+### Fingerprint test vectors
+
+[`test-vectors/fingerprints-v1.json`](test-vectors/fingerprints-v1.json) holds
+the vectors of version 1. They were computed without any code of this library,
+by a separate Python implementation that uses only the standard modules
+`hashlib`, `hmac` and `base64`. Its subkeys, key IDs and results match the
+Python package `cryptography`. The keys are those of `test-vectors/v1.json`.
+
+The existing values never change once published. New vectors can be added to the
+file, and the subkeys of a new algorithm to `keys`.
+
+| List | Content | Expected result |
+|---|---|---|
+| `keys` | Keys, with their text form, key ID and fingerprint subkeys | The same derived values (fingerprints#AC-7.1) |
+| `valid` | Fingerprints, with everything used to make them | The same fingerprint (fingerprints#AC-8.1) |
+| `invalid` | Data that is not a fingerprint | The error in `error` (fingerprints#FR-5) |
+| `invalid_usages` | Usages outside the limits | Refused when built (fingerprints#AC-2.3) |
+
+- `key`, `key_id`, `subkeys`, `value` and `bytes` are in hexadecimal. In
+  `valid`, `key` is the name of a key in `keys`, and `usage` is text.
+- A vector of `invalid` has either `bytes`, for the binary form, or `text`.
+- `error` is `unsupported-version`, `unsupported-algorithm` or `malformed`. With
+  the first two, `stated` is the version or the identifier that the error
+  states.
+
+### Adding a fingerprint algorithm or version
+
+A new algorithm needs, in this document, an unassigned identifier, its own
+`info`, its exact input, and test vectors with its subkey for each key of
+`keys`. Its result is 32 bytes long. It MUST meet fingerprints#NFR-1. It does
+not change the fingerprint version.
+
+Every version keeps the text encoding, and the version at offset 0 on one byte.
+Anything else can change in a new version, including the length. A version that
+computes the result in another way MUST use another `info`. No version or
+algorithm reuses an `info` that has another purpose.
+
+The [open questions](specs/fingerprints/spec.md#8-open-questions) of the
+specification have to be settled before a second algorithm or version is added.
+fingerprints#FR-8 says when a release may change the default algorithm or remove
+one.

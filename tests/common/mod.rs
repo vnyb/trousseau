@@ -1,6 +1,6 @@
 //! Helpers shared by the integration tests.
 
-use trousseau::{Context, Key, Keyring};
+use trousseau::{Context, FingerprintUsage, Key, Keyring};
 
 /// Fixed, fake keys, which are those of the test vectors.
 pub const KEY_A: &str = "trousseau_key_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8";
@@ -10,12 +10,12 @@ pub fn key(text: &str) -> Key {
     Key::from_text(text).unwrap()
 }
 
-/// A keyring with `current`, then `decryption_only`.
-pub fn keyring(current: &str, decryption_only: &[&str]) -> Keyring {
+/// A keyring with `current`, then the `secondary` keys.
+pub fn keyring(current: &str, secondary: &[&str]) -> Keyring {
     let builder = Keyring::builder(key(current));
-    decryption_only
+    secondary
         .iter()
-        .fold(builder, |builder, text| builder.decryption_only(key(text)))
+        .fold(builder, |builder, text| builder.secondary(key(text)))
         .build()
         .unwrap()
 }
@@ -26,4 +26,8 @@ pub fn context(usage: &str, record: Option<&str>) -> Context {
         None => Context::for_usage(usage),
     }
     .unwrap()
+}
+
+pub fn usage(text: &str) -> FingerprintUsage {
+    FingerprintUsage::new(text).unwrap()
 }

@@ -3,7 +3,8 @@
 # Trousseau
 
 A Rust library that encrypts secrets before an application stores them, and
-decrypts them when it reads them back.
+decrypts them when it reads them back. It also computes keyed fingerprints,
+which recognise a value without storing it.
 
 > **Status: early.** The API can still change before version 1.0. Version 1 of
 > the ciphertext format is final. The library has had no independent security
@@ -11,11 +12,13 @@ decrypts them when it reads them back.
 
 ## Goals
 
-- **Hard to misuse**: the only cryptographic choice is the algorithm, and it has
-  a safe default.
+- **Hard to misuse**: the only cryptographic choices are the algorithms, and
+  each has a safe default.
 - **Key rotation**: one key encrypts, and several can decrypt.
 - **Bound to a context**: a ciphertext made for one use or one record cannot be
   decrypted for another.
+- **Searchable**: a fingerprint finds a record by a value that is stored only
+  encrypted.
 - **Stable format**: versioned and documented, so that other implementations can
   read it.
 
@@ -54,7 +57,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Rotate: encrypt with a new key, and still decrypt with the old one.
     let new_key = Key::generate()?.to_text();
     let keyring = Keyring::builder(Key::from_text(new_key.expose())?)
-        .decryption_only(Key::from_text(old_key.expose())?)
+        .secondary(Key::from_text(old_key.expose())?)
         .build()?;
     let renewed = keyring.reencrypt(&ciphertext, &context)?;
     assert_eq!(renewed.key_id()?, keyring.current_key_id());
@@ -62,6 +65,30 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 ```
+
+To find a record by an encrypted value, store its fingerprint beside it:
+
+```rust
+use trousseau::{Fingerprint, FingerprintUsage, Key, Keyring};
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let keyring = Keyring::builder(Key::generate()?).build()?;
+    let usage = FingerprintUsage::new("account-by-email")?;
+
+    // Store this one.
+    let stored: String = keyring.fingerprint("user@example.com", &usage).to_text();
+
+    // Search with all of these, which cover every key of the keyring.
+    let searched = keyring.fingerprints("user@example.com", &usage);
+    assert!(searched.contains(&Fingerprint::from_text(&stored)?));
+
+    Ok(())
+}
+```
+
+A fingerprint reveals which values are equal, and is not suitable for passwords.
+Read the documentation of `Keyring::fingerprint` and `Keyring::fingerprints`
+before using them.
 
 Before rotating keys on several running instances, read the steps in the
 [crate documentation](https://docs.rs/trousseau).

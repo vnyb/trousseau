@@ -7,7 +7,7 @@ use zeroize::{Zeroizing, zeroize_stack};
 
 use crate::random::{self, RandomSourceFailed};
 use crate::secret::ERASED_STACK_LEN;
-use crate::{Algorithm, KeyError, SecretString};
+use crate::{Algorithm, FingerprintAlgorithm, KeyError, SecretString};
 
 const KEY_LEN: usize = 32;
 const KEY_ID_LEN: usize = 16;
@@ -134,8 +134,16 @@ impl Key {
     }
 
     pub(crate) fn subkey(&self, algorithm: Algorithm) -> Subkey {
+        self.derive_subkey(algorithm.subkey_info())
+    }
+
+    pub(crate) fn fingerprint_subkey(&self, algorithm: FingerprintAlgorithm) -> Subkey {
+        self.derive_subkey(algorithm.subkey_info())
+    }
+
+    fn derive_subkey(&self, info: &[u8]) -> Subkey {
         let mut bytes = zeroed();
-        self.derive(algorithm.subkey_info(), bytes.as_mut_slice());
+        self.derive(info, bytes.as_mut_slice());
         Subkey(bytes)
     }
 
@@ -257,6 +265,29 @@ mod tests {
         }
     }
 
+    // fingerprints#AC-7.1
+    #[test]
+    fn fingerprint_subkeys_match_the_vectors() {
+        let vectors: Value =
+            serde_json::from_str(include_str!("../test-vectors/fingerprints-v1.json")).unwrap();
+        let keys = vectors["keys"].as_array().unwrap();
+        assert!(!keys.is_empty());
+        for vector in keys {
+            let key = Key::from_text(vector["text"].as_str().unwrap()).unwrap();
+            assert_eq!(hex(key.0.as_slice()), vector["key"].as_str().unwrap());
+            assert_eq!(key.id().to_string(), vector["key_id"].as_str().unwrap());
+
+            let subkeys = vector["subkeys"].as_object().unwrap();
+            assert_eq!(subkeys.len(), FingerprintAlgorithm::ALL.len());
+            assert_eq!(
+                hex(key
+                    .fingerprint_subkey(FingerprintAlgorithm::HmacSha256)
+                    .as_bytes()),
+                subkeys["hmac-sha-256"].as_str().unwrap()
+            );
+        }
+    }
+
     // crate-baseline#NFR-4
     #[test]
     fn the_text_form_fits_the_capacity_reserved_for_it() {
@@ -272,6 +303,7 @@ mod tests {
         let key = zeroed_key();
         assert_erased(&*key.0);
         assert_erased(&*key.subkey(Algorithm::XChaCha20Poly1305).0);
+        assert_erased(&*key.fingerprint_subkey(FingerprintAlgorithm::HmacSha256).0);
         assert_erased(&key.encoded());
         assert_erased(&text_buffer());
     }

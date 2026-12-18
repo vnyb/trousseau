@@ -8,7 +8,31 @@ Each release also states any change to:
 
 - the minimum Rust version;
 - the ciphertext format version written, or the default algorithm;
-- the format versions and algorithms that can be decrypted.
+- the format versions and algorithms that can be decrypted;
+- the fingerprint versions and algorithms supported, or the default one.
+
+## Unreleased
+
+### Changed
+
+- **Breaking**: `KeyringBuilder::decryption_only` is now
+  `KeyringBuilder::secondary`. The old name is removed. Such a key also finds
+  fingerprints.
+
+### Added
+
+- Keyed fingerprints, which recognise a value without storing it:
+  `Keyring::fingerprint` computes the one to store, and `Keyring::fingerprints`
+  those to search for.
+- `KeyringBuilder::fingerprint_algorithm`.
+- Version 1 of the [fingerprint format](format.md#fingerprints), with test
+  vectors.
+
+### Compatibility
+
+- Fingerprint version written: 1. Default fingerprint algorithm: HMAC-SHA-256.
+- The ciphertext format, its default algorithm and the minimum Rust version do
+  not change.
 
 ## 0.1.0 - 2026-12-17
 

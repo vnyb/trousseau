@@ -3,7 +3,7 @@
 //! The criteria on a failing random source (keyring#AC-1.3, encryption#AC-3.3)
 //! and on subkeys (encryption#AC-11.4) need private items: their tests are in
 //! `src/key.rs` and `src/keyring.rs`. Those on test vectors are in
-//! `vectors.rs`.
+//! `vectors.rs`, and those on fingerprints in `fingerprints.rs`.
 
 mod common;
 
@@ -11,7 +11,7 @@ use std::collections::HashSet;
 use std::error::Error;
 
 use base64ct::{Base64UrlUnpadded, Encoding};
-use common::{KEY_A, KEY_B, context, key, keyring};
+use common::{KEY_A, KEY_B, context, key, keyring, usage};
 use trousseau::{
     Algorithm, Ciphertext, Context, ContextError, DecryptError, Key, KeyError, Keyring,
     KeyringError, ReencryptError,
@@ -79,34 +79,33 @@ fn a_key_text_with_one_character_removed_or_added_is_refused() {
 
 // keyring#AC-2.1
 #[test]
-fn the_current_key_repeated_for_decryption_is_refused() {
+fn the_current_key_repeated_as_a_secondary_key_is_refused() {
     let result = Keyring::builder(key(KEY_A))
-        .decryption_only(key(KEY_B))
-        .decryption_only(key(KEY_A))
+        .secondary(key(KEY_B))
+        .secondary(key(KEY_A))
         .build();
     assert_eq!(result.unwrap_err(), KeyringError::DuplicateKey);
 }
 
 // keyring#AC-2.2
 #[test]
-fn a_key_given_twice_for_decryption_is_refused() {
+fn a_secondary_key_given_twice_is_refused() {
     let result = Keyring::builder(key(KEY_A))
-        .decryption_only(key(KEY_B))
-        .decryption_only(key(KEY_B))
+        .secondary(key(KEY_B))
+        .secondary(key(KEY_B))
         .build();
     assert_eq!(result.unwrap_err(), KeyringError::DuplicateKey);
 }
 
 // keyring#FR-2
 #[test]
-fn the_order_of_decryption_only_keys_has_no_effect() {
+fn the_order_of_secondary_keys_has_no_effect() {
     let context = context("test", None);
     let other = Key::generate().unwrap().to_text();
-    let decryption_only = [KEY_B, other.expose()];
-    let ciphertexts =
-        decryption_only.map(|text| keyring(text, &[]).encrypt(SECRET, &context).unwrap());
+    let secondary = [KEY_B, other.expose()];
+    let ciphertexts = secondary.map(|text| keyring(text, &[]).encrypt(SECRET, &context).unwrap());
 
-    let [first, second] = decryption_only;
+    let [first, second] = secondary;
     for keyring in [
         keyring(KEY_A, &[first, second]),
         keyring(KEY_A, &[second, first]),
@@ -210,7 +209,7 @@ fn every_kind_of_reference_is_encrypted() {
 
 // encryption#AC-4.2
 #[test]
-fn a_decryption_only_key_decrypts() {
+fn a_secondary_key_decrypts() {
     let context = context("test", None);
     let ciphertext = keyring(KEY_B, &[]).encrypt(SECRET, &context).unwrap();
     let secret = keyring(KEY_A, &[KEY_B])
@@ -605,6 +604,9 @@ fn every_operation_works_on_a_small_stack() {
         let renewed = keyring.reencrypt(&ciphertext, &context).unwrap();
         let secret = keyring.decrypt_string(&renewed, &context).unwrap();
         assert!(secret.expose() == plaintext);
+        let usage = usage("test");
+        let stored = keyring.fingerprint(&plaintext, &usage);
+        assert!(keyring.fingerprints(&plaintext, &usage).contains(&stored));
     };
     std::thread::Builder::new()
         .stack_size(128 * 1024)
@@ -626,7 +628,7 @@ fn every_key_of_a_large_keyring_decrypts() {
         let copy = Key::from_text(new.to_text().expose()).unwrap();
         let single = Keyring::builder(copy).build().unwrap();
         ciphertexts.push(single.encrypt(SECRET, &context).unwrap());
-        builder = builder.decryption_only(new);
+        builder = builder.secondary(new);
     }
     let keyring = builder.build().unwrap();
     assert_eq!(keyring.key_ids().count(), 501);

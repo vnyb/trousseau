@@ -10,7 +10,7 @@ use std::fs::File;
 use std::hint::black_box;
 use std::os::unix::fs::FileExt;
 
-use common::{KEY_A, KEY_B, context, key, keyring};
+use common::{KEY_A, KEY_B, context, key, keyring, usage};
 use trousseau::{DecryptError, Key, KeyError, Keyring};
 
 const KIB: usize = 1024;
@@ -93,4 +93,22 @@ fn keyring_operations_erase_the_stack() {
         assert_eq!(error, DecryptError::InvalidText);
     });
     assert_stack_erased(|| drop(new.reencrypt(&text, &right).unwrap()));
+}
+
+#[test]
+fn fingerprint_operations_erase_the_stack() {
+    let keyring = keyring(KEY_B, &[KEY_A]);
+    let usage = usage("test");
+    // Shorter and longer than one block of the hash function.
+    for value in [
+        "not a real value".to_owned(),
+        "not a real value".repeat(100),
+    ] {
+        assert_stack_erased(|| {
+            black_box(keyring.fingerprint(&value, &usage));
+        });
+        assert_stack_erased(|| {
+            black_box(keyring.fingerprints(&value, &usage));
+        });
+    }
 }

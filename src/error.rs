@@ -69,6 +69,68 @@ impl fmt::Display for ContextError {
 
 impl Error for ContextError {}
 
+/// Why a fingerprint usage could not be built.
+#[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum FingerprintUsageError {
+    /// The usage is empty.
+    Empty,
+    /// The usage is longer than 255 bytes.
+    TooLong,
+}
+
+impl fmt::Display for FingerprintUsageError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            Self::Empty => "the fingerprint usage is empty",
+            Self::TooLong => "the fingerprint usage is longer than 255 bytes",
+        })
+    }
+}
+
+impl Error for FingerprintUsageError {}
+
+/// Why a fingerprint could not be read.
+///
+/// If several errors apply, the first in the order of this list is reported. Text
+/// that cannot be decoded, and data of fewer than 2 bytes, are always
+/// [`Malformed`](Self::Malformed).
+///
+/// # Retrying
+///
+/// [`UnsupportedVersion`](Self::UnsupportedVersion) and
+/// [`UnsupportedAlgorithm`](Self::UnsupportedAlgorithm) may be temporary during a
+/// deployment, when another instance already uses a newer release.
+///
+/// They come from data that is **not authenticated**: an attacker who can write to
+/// the storage can cause them at will. Limit the number of retries.
+#[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum FingerprintError {
+    /// The format version, given here, is not supported. This may be temporary.
+    UnsupportedVersion(u8),
+    /// The algorithm with this identifier is not supported. This may be temporary.
+    UnsupportedAlgorithm(u8),
+    /// The data is not a fingerprint.
+    Malformed,
+}
+
+impl fmt::Display for FingerprintError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::UnsupportedVersion(version) => {
+                write!(f, "unsupported fingerprint version {version}")
+            }
+            Self::UnsupportedAlgorithm(id) => {
+                write!(f, "unsupported fingerprint algorithm {id}")
+            }
+            Self::Malformed => f.write_str("malformed fingerprint"),
+        }
+    }
+}
+
+impl Error for FingerprintError {}
+
 /// Why a plaintext could not be encrypted.
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[non_exhaustive]
