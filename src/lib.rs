@@ -35,7 +35,10 @@
 //! 2. Make it the current key, and keep the old one for decryption only.
 //! 3. Replace each stored ciphertext with the result of [`Keyring::reencrypt`].
 //!    [`Ciphertext::key_id`] tells which ones still use the old key.
-//! 4. Remove the old key.
+//! 4. Check that every ciphertext decrypts with a keyring that does not have the
+//!    old key, then destroy the old key. The key ID alone does not prove it: it is
+//!    not authenticated, so an attacker who can write to the storage can make a
+//!    ciphertext look already replaced.
 //!
 //! This does not repair a key compromise: see [`Keyring::reencrypt`].
 //!
