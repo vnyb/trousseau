@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 380" width="840" height="380" role="img" aria-labelledby="title desc">
+  <title id="title">Encrypting a secret before storing it</title>
+  <desc id="desc">The application gets its key from a secret manager. It encrypts an API token before storing it in the database, and decrypts it when it reads it back. An attacker who gets a copy of the database has no key, so cannot read the token.</desc>
+  <defs>
+    <marker id="plain" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#B4B7BF"/></marker>
+    <marker id="accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#F2542D"/></marker>
+  </defs>
+  <rect width="840" height="380" rx="20" fill="#16181D"/>
+  <rect x="28" y="28" width="290" height="112" rx="10" fill="#23262D" stroke="#4A4E58" stroke-width="1.5"/>
+  <text x="48" y="60" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" fill="#F4F4F2" font-weight="600">Secret manager</text>
+  <text x="48" y="86" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" fill="#B4B7BF">Holds the key</text>
+  <text x="48" y="116" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#F2542D">trousseau_key_...</text>
+  <rect x="522" y="28" width="290" height="112" rx="10" fill="#23262D" stroke="#4A4E58" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="542" y="60" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" fill="#F4F4F2" font-weight="600">Attacker</text>
+  <text x="542" y="88" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" fill="#B4B7BF">Has a copy of the database, but no</text>
+  <text x="542" y="112" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" fill="#B4B7BF">key: cannot read the token</text>
+  <rect x="28" y="232" width="290" height="120" rx="10" fill="#23262D" stroke="#4A4E58" stroke-width="1.5"/>
+  <text x="48" y="264" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" fill="#F4F4F2" font-weight="600">Your application</text>
+  <text x="48" y="292" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" fill="#B4B7BF">API token of user-42</text>
+  <text x="48" y="324" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#F4F4F2">not-a-real-token</text>
+  <rect x="522" y="232" width="290" height="120" rx="10" fill="#23262D" stroke="#4A4E58" stroke-width="1.5"/>
+  <text x="542" y="264" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" fill="#F4F4F2" font-weight="600">Database</text>
+  <text x="542" y="292" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" fill="#B4B7BF">API token of user-42, encrypted</text>
+  <text x="542" y="324" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#F4F4F2">AQHuyAAw3rwppUnW...</text>
+  <path d="M173 140V226" fill="none" stroke="#F2542D" stroke-width="2" marker-end="url(#accent)"/>
+  <text x="187" y="190" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" fill="#F2542D">key</text>
+  <path d="M667 232V146" fill="none" stroke="#B4B7BF" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#plain)"/>
+  <text x="681" y="194" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" fill="#B4B7BF">leak</text>
+  <path d="M318 270H516" fill="none" stroke="#B4B7BF" stroke-width="2" marker-end="url(#plain)"/>
+  <text x="417" y="258" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" fill="#F4F4F2" text-anchor="middle">encrypt, then store</text>
+  <path d="M522 318H324" fill="none" stroke="#B4B7BF" stroke-width="2" marker-end="url(#plain)"/>
+  <text x="417" y="342" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" fill="#F4F4F2" text-anchor="middle">read, then decrypt</text>
+</svg>
