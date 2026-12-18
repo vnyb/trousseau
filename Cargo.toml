@@ -14,8 +14,12 @@ exclude = ["/.claude", "/.github", "/CLAUDE.md"]
 [dependencies]
 base64ct = { version = "1.8", features = ["alloc"] }
 chacha20poly1305 = { version = "0.11", default-features = false, features = ["zeroize"] }
+# Compares fingerprints. Earlier versions have constant-time defects.
+ctutils = "0.4.9"
 getrandom = "0.4"
 hkdf = "0.13"
+# The zeroize feature erases the buffer that holds a part of the value.
+hmac = { version = "0.13", features = ["zeroize"] }
 # The zeroize feature erases the hash states, including those inside hkdf.
 sha2 = { version = "0.11", default-features = false, features = ["zeroize"] }
 # 1.9.0 is the first version with zeroize_stack.

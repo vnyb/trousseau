@@ -1,13 +1,17 @@
-//! The published test vectors of format version 1, through the public API.
+//! The published test vectors of version 1 of the ciphertext and fingerprint
+//! formats, through the public API.
 //!
 //! The encryption vectors need a fixed nonce, so they are in `src/keyring.rs`.
 
 mod common;
 
-use common::{KEY_A, KEY_B, context};
+use common::{KEY_A, KEY_B, context, usage};
 use serde::Deserialize;
 use serde_json::Value;
-use trousseau::{Ciphertext, Context, ContextError, DecryptError, Key, KeyError, Keyring};
+use trousseau::{
+    Ciphertext, Context, ContextError, DecryptError, Fingerprint, FingerprintAlgorithm,
+    FingerprintError, FingerprintUsage, FingerprintUsageError, Key, KeyError, Keyring,
+};
 
 #[derive(Deserialize)]
 struct Vectors {
@@ -256,5 +260,114 @@ fn headers_are_read_without_a_key() {
             vector.key_id,
             "{id}"
         );
+    }
+}
+
+#[derive(Deserialize)]
+struct FingerprintVectors {
+    fingerprint_version: u8,
+    keys: Vec<KeyVector>,
+    valid: Vec<ValidFingerprint>,
+    invalid: Vec<InvalidFingerprint>,
+    invalid_usages: Vec<InvalidUsage>,
+}
+
+#[derive(Deserialize)]
+struct ValidFingerprint {
+    id: String,
+    key: String,
+    usage: String,
+    value: String,
+    bytes: String,
+    text: String,
+}
+
+#[derive(Deserialize)]
+struct InvalidFingerprint {
+    id: String,
+    error: String,
+    stated: Option<u8>,
+    bytes: Option<String>,
+    text: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct InvalidUsage {
+    id: String,
+    usage: String,
+}
+
+fn fingerprint_vectors() -> FingerprintVectors {
+    let json = include_str!("../test-vectors/fingerprints-v1.json");
+    let vectors: FingerprintVectors = serde_json::from_str(json).unwrap();
+    assert_eq!(vectors.fingerprint_version, 1);
+    vectors
+}
+
+// fingerprints#AC-8.1
+#[test]
+fn computed_fingerprints_match_the_vectors() {
+    let vectors = fingerprint_vectors();
+    assert!(!vectors.valid.is_empty());
+    for vector in &vectors.valid {
+        let id = &vector.id;
+        let key = vectors.keys.iter().find(|key| key.name == vector.key);
+        let key = key.unwrap();
+        let value = unhex(&vector.value);
+        let usage = usage(&vector.usage);
+
+        let keyring = common::keyring(&key.text, &[]);
+        let fingerprint = keyring.fingerprint(&value, &usage);
+        assert_eq!(
+            fingerprint.as_bytes().as_slice(),
+            unhex(&vector.bytes),
+            "{id}"
+        );
+        assert_eq!(fingerprint.to_text(), vector.text, "{id}");
+        assert!(keyring.fingerprints(&value, &usage).contains(&fingerprint));
+
+        let read = Fingerprint::from_text(&vector.text).unwrap();
+        assert_eq!(read, fingerprint, "{id}");
+        assert_eq!(read.version(), 1, "{id}");
+        assert_eq!(read.algorithm(), FingerprintAlgorithm::HmacSha256, "{id}");
+        assert_eq!(read.key_id().to_string(), key.key_id, "{id}");
+    }
+}
+
+// The errors of fingerprints#FR-5
+#[test]
+fn invalid_fingerprints_are_refused_with_their_error() {
+    let vectors = fingerprint_vectors();
+    assert!(!vectors.invalid.is_empty());
+    for vector in &vectors.invalid {
+        let read = match (&vector.bytes, &vector.text) {
+            (Some(bytes), None) => Fingerprint::from_bytes(&unhex(bytes)),
+            (None, Some(text)) => Fingerprint::from_text(text),
+            _ => panic!("a vector has either bytes or text"),
+        };
+        let error = match read.unwrap_err() {
+            FingerprintError::UnsupportedVersion(version) => ("unsupported-version", Some(version)),
+            FingerprintError::UnsupportedAlgorithm(id) => ("unsupported-algorithm", Some(id)),
+            FingerprintError::Malformed => ("malformed", None),
+            _ => panic!("an error without a name in the vectors"),
+        };
+        let expected = (vector.error.as_str(), vector.stated);
+        assert_eq!(error, expected, "{}", vector.id);
+    }
+}
+
+// fingerprints#AC-2.3
+#[test]
+fn invalid_fingerprint_usages_are_refused() {
+    let vectors = fingerprint_vectors();
+    assert!(!vectors.invalid_usages.is_empty());
+    for vector in vectors.invalid_usages {
+        let expected = match vector.id.as_str() {
+            "usage-empty" => FingerprintUsageError::Empty,
+            "usage-256-bytes" | "usage-128-two-byte-characters" => FingerprintUsageError::TooLong,
+            other => panic!("unknown vector {other}"),
+        };
+        let error = FingerprintUsage::new(&vector.usage).unwrap_err();
+        assert_eq!(error, expected, "{}", vector.id);
     }
 }

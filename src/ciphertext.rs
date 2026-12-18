@@ -40,10 +40,7 @@ impl Ciphertext {
     /// than 2 bytes once decoded. On a 32-bit target, also if it has 1 GiB or more
     /// once decoded.
     pub fn from_text(text: &str) -> Result<Self, DecryptError> {
-        check_len(decoded_len(text.len()))?;
-        // Refuses padding and non-zero unused bits.
-        let bytes = Base64UrlUnpadded::decode_vec(text).map_err(|_| DecryptError::Malformed)?;
-        Self::from_vec(bytes)
+        Self::from_vec(decode_text(text).ok_or(DecryptError::Malformed)?)
     }
 
     /// Reads a ciphertext from its binary form, which is copied.
@@ -163,6 +160,16 @@ fn check_len(len: usize) -> Result<(), DecryptError> {
     } else {
         Err(DecryptError::Malformed)
     }
+}
+
+/// Decodes the text form, which is the same for ciphertexts and fingerprints.
+/// Returns `None` if the text is malformed, or too long for a 32-bit target.
+pub(crate) fn decode_text(text: &str) -> Option<Vec<u8>> {
+    if !has_text_form(decoded_len(text.len()), usize::MAX) {
+        return None;
+    }
+    // Refuses padding and non-zero unused bits.
+    Base64UrlUnpadded::decode_vec(text).ok()
 }
 
 /// The length in bytes of a text form, rounded down if the text is malformed.

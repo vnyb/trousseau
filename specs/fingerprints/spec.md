@@ -155,9 +155,10 @@ report the first that applies:
 3. malformed data.
 
 Text that cannot be decoded is malformed, and so is data too short to state its
-version and algorithm. The first two errors may be temporary during a
-deployment. They come from data that is not authenticated, and the API
-documentation MUST say so.
+version and algorithm. An implementation MAY report data that its platform
+cannot hold as malformed, whatever its version. The first two errors may be
+temporary during a deployment. They come from data that is not authenticated,
+and the API documentation MUST say so.
 
 Reading a fingerprint does not prove that a key of the keyring produced it.
 

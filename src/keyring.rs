@@ -3,12 +3,13 @@ use std::collections::btree_map::Entry;
 use std::{fmt, iter};
 
 use crate::ciphertext::header;
+use crate::fingerprint;
 use crate::key::Subkey;
 use crate::random::{self, RandomSourceFailed};
 use crate::xchacha;
 use crate::{
-    Algorithm, Ciphertext, Context, DecryptError, EncryptError, Key, KeyId, KeyringError,
-    ReencryptError, SecretBytes, SecretString,
+    Algorithm, Ciphertext, Context, DecryptError, EncryptError, Fingerprint, FingerprintAlgorithm,
+    FingerprintUsage, Key, KeyId, KeyringError, ReencryptError, SecretBytes, SecretString,
 };
 
 /// Builds a [`Keyring`]. See [`Keyring::builder`].
@@ -16,17 +17,19 @@ use crate::{
 #[must_use]
 pub struct KeyringBuilder {
     current: Key,
-    decryption_only: Vec<Key>,
+    secondary: Vec<Key>,
     algorithm: Algorithm,
+    fingerprint_algorithm: FingerprintAlgorithm,
 }
 
 impl KeyringBuilder {
-    /// Adds a key used only to decrypt. The order of these keys has no effect.
+    /// Adds a key used only for data made under it: to decrypt it, or to find its
+    /// fingerprints. The order of these keys has no effect.
     ///
     /// Such a key may be older than the current key, or newer: deploy a new key
     /// everywhere this way before making it the current one.
-    pub fn decryption_only(mut self, key: Key) -> Self {
-        self.decryption_only.push(key);
+    pub fn secondary(mut self, key: Key) -> Self {
+        self.secondary.push(key);
         self
     }
 
@@ -40,49 +43,79 @@ impl KeyringBuilder {
         self
     }
 
+    /// Chooses the algorithm used to compute the fingerprints to store. Without this
+    /// call, it is the default one, HMAC-SHA-256. It is separate from the
+    /// [algorithm used to encrypt](Self::algorithm).
+    ///
+    /// An algorithm is changed like a key. Choose a new one only once every running
+    /// instance supports it and searches with [`Keyring::fingerprints`], which
+    /// covers every supported algorithm. Then store each fingerprint again, as in
+    /// the [steps to rotate keys](crate#rotating-keys).
+    pub fn fingerprint_algorithm(mut self, algorithm: FingerprintAlgorithm) -> Self {
+        self.fingerprint_algorithm = algorithm;
+        self
+    }
+
     /// Builds the keyring.
     ///
     /// # Errors
     ///
     /// [`KeyringError::DuplicateKey`] if the same key was given twice, as the
-    /// current key or for decryption only.
+    /// current key or as a secondary one.
     pub fn build(self) -> Result<Keyring, KeyringError> {
         let current_id = self.current.id();
-        let mut decryption_only = BTreeMap::new();
-        for key in &self.decryption_only {
+        let mut secondary = BTreeMap::new();
+        for key in &self.secondary {
             let id = key.id();
             if id == current_id {
                 return Err(KeyringError::DuplicateKey);
             }
-            match decryption_only.entry(id) {
-                Entry::Vacant(entry) => entry.insert(key.subkey(Algorithm::XChaCha20Poly1305)),
+            match secondary.entry(id) {
+                Entry::Vacant(entry) => entry.insert(Subkeys::derive(key)),
                 Entry::Occupied(_) => return Err(KeyringError::DuplicateKey),
             };
         }
         Ok(Keyring {
             current_id,
-            current: self.current.subkey(Algorithm::XChaCha20Poly1305),
-            decryption_only,
+            current: Subkeys::derive(&self.current),
+            secondary,
             algorithm: self.algorithm,
+            fingerprint_algorithm: self.fingerprint_algorithm,
         })
     }
 }
 
-/// One key to encrypt, and any number of keys to decrypt.
+/// What is kept of a key: its subkey for each algorithm.
+struct Subkeys {
+    xchacha20_poly1305: Subkey,
+    hmac_sha_256: Subkey,
+}
+
+impl Subkeys {
+    fn derive(key: &Key) -> Self {
+        Self {
+            xchacha20_poly1305: key.subkey(Algorithm::XChaCha20Poly1305),
+            hmac_sha_256: key.fingerprint_subkey(FingerprintAlgorithm::HmacSha256),
+        }
+    }
+}
+
+/// One current key, for new data, and any number of secondary keys, for data made
+/// under them.
 ///
 /// A keyring can be shared between threads. It keeps only values derived from the
 /// keys, and erases them from memory on drop.
 pub struct Keyring {
     current_id: KeyId,
-    // Subkeys for XChaCha20-Poly1305, the only algorithm for now.
-    current: Subkey,
-    decryption_only: BTreeMap<KeyId, Subkey>,
+    current: Subkeys,
+    secondary: BTreeMap<KeyId, Subkeys>,
     algorithm: Algorithm,
+    fingerprint_algorithm: FingerprintAlgorithm,
 }
 
 impl Keyring {
-    /// Starts building a keyring with its current key, the only one used to
-    /// encrypt.
+    /// Starts building a keyring with its current key, the only one used to encrypt
+    /// and to make the fingerprints to store.
     ///
     /// ```
     /// use trousseau::{Key, Keyring};
@@ -90,7 +123,7 @@ impl Keyring {
     /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
     /// let (current, previous) = (Key::generate()?, Key::generate()?);
     /// let current_id = current.id();
-    /// let keyring = Keyring::builder(current).decryption_only(previous).build()?;
+    /// let keyring = Keyring::builder(current).secondary(previous).build()?;
     /// assert_eq!(keyring.current_key_id(), current_id);
     /// assert_eq!(keyring.key_ids().count(), 2);
     /// # Ok(())
@@ -99,8 +132,9 @@ impl Keyring {
     pub fn builder(current: Key) -> KeyringBuilder {
         KeyringBuilder {
             current,
-            decryption_only: Vec::new(),
+            secondary: Vec::new(),
             algorithm: Algorithm::default(),
+            fingerprint_algorithm: FingerprintAlgorithm::default(),
         }
     }
 
@@ -171,7 +205,8 @@ impl Keyring {
         let header = header(self.algorithm, self.current_id);
         let bytes = match self.algorithm {
             Algorithm::XChaCha20Poly1305 => {
-                xchacha::encrypt(&self.current, &header, context, plaintext, fill_nonce)?
+                let subkey = &self.current.xchacha20_poly1305;
+                xchacha::encrypt(subkey, &header, context, plaintext, fill_nonce)?
             }
         };
         Ok(Ciphertext::from_encryption(self.algorithm, bytes))
@@ -217,8 +252,8 @@ impl Keyring {
             Algorithm::XChaCha20Poly1305 => {
                 let (header, body) = ciphertext.split_header()?;
                 let body = xchacha::Body::parse(body)?;
-                let subkey = self.subkey(ciphertext.key_id()?)?;
-                body.decrypt(subkey, header, context)
+                let subkeys = self.subkeys(ciphertext.key_id()?)?;
+                body.decrypt(&subkeys.xchacha20_poly1305, header, context)
             }
         }
     }
@@ -279,7 +314,7 @@ impl Keyring {
     /// # let context = Context::for_record("api-token", "user-42")?;
     /// # let copy = Key::from_text(old.to_text().expose())?;
     /// # let ciphertext = Keyring::builder(copy).build()?.encrypt("not a real secret", &context)?;
-    /// let keyring = Keyring::builder(new).decryption_only(old).build()?;
+    /// let keyring = Keyring::builder(new).secondary(old).build()?;
     /// if ciphertext.key_id()? != keyring.current_key_id() {
     ///     let renewed = keyring.reencrypt(&ciphertext, &context)?;
     ///     assert_eq!(renewed.key_id()?, keyring.current_key_id());
@@ -315,6 +350,156 @@ impl Keyring {
             .map_err(ReencryptError::Encrypt)
     }
 
+    /// Computes the fingerprint to **store** for bytes or a string, possibly empty.
+    ///
+    /// **Never search with it**, even if the keyring has a single key: such a search
+    /// loses records at the next change of key or algorithm, without an error. Search
+    /// with [`fingerprints`](Self::fingerprints).
+    ///
+    /// The fingerprint is made under the current key. The same value, usage, key and
+    /// algorithm always give the same one, in every process.
+    ///
+    /// ```
+    /// use trousseau::{FingerprintUsage, Key, Keyring};
+    ///
+    /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
+    /// let keyring = Keyring::builder(Key::generate()?).build()?;
+    /// let usage = FingerprintUsage::new("account-by-email")?;
+    /// // The application decides what counts as the same value.
+    /// let email = " User@Example.com ".trim().to_lowercase();
+    /// let stored: String = keyring.fingerprint(&email, &usage).to_text();
+    /// # Ok(())
+    /// # }
+    /// ```
+    ///
+    /// # Before using it
+    ///
+    /// - **Never use a fingerprint to store a password.** It is fast to compute, so
+    ///   whoever gets the key can test many guesses. Use a password hashing function.
+    /// - Normalise the value first, always in the same way. Nothing is normalised,
+    ///   trimmed or changed in case here: `A` and `a` have different fingerprints.
+    /// - All empty values have the same fingerprint for a usage and a key. Leave the
+    ///   fingerprint out if an absent value must not match another one.
+    /// - Limit how often an untrusted party can have a fingerprint computed for a
+    ///   value that they choose. If they see the result or its effect, they can test
+    ///   guesses.
+    /// - Limit the size of untrusted values. The library sets no limit of its own.
+    ///   The value is read in place, without a copy of it.
+    /// - A fingerprint reveals which values are equal, and how often each occurs. One
+    ///   stored beside a ciphertext reveals this about its plaintext.
+    ///
+    /// # During a change of key or algorithm
+    ///
+    /// - Two fingerprints of the same value under different keys or algorithms
+    ///   differ. A uniqueness constraint in a database therefore does not hold during
+    ///   the change.
+    /// - A fingerprint cannot be computed again without its value. Keep an old key
+    ///   configured as long as stored fingerprints depend on it.
+    /// - Replace a stored fingerprint only if its record has not changed since it was
+    ///   read. Otherwise, the record could no longer be found.
+    /// - Replacing a compromised key does not protect the copies of fingerprints made
+    ///   under it: their values can still be guessed offline.
+    ///
+    /// The [steps to rotate keys](crate#rotating-keys) give the order to follow.
+    ///
+    /// The library erases its own copies of the value, not the original: the caller
+    /// is responsible for erasing it.
+    #[must_use]
+    pub fn fingerprint(
+        &self,
+        value: &(impl AsRef<[u8]> + ?Sized),
+        usage: &FingerprintUsage,
+    ) -> Fingerprint {
+        compute_fingerprint(
+            self.fingerprint_algorithm,
+            self.current_id,
+            &self.current,
+            usage,
+            value.as_ref(),
+        )
+    }
+
+    /// Computes the fingerprints to **search for**: those of a value under every key
+    /// of the keyring and with every supported algorithm, in no particular order.
+    ///
+    /// **Never store one of these**: store that of
+    /// [`fingerprint`](Self::fingerprint). Always search with all of them, even if
+    /// the keyring has a single key. A record stored before a change of key or
+    /// algorithm is then found, and so is one stored by an instance that already uses
+    /// a newer one.
+    ///
+    /// Do not expect a given number of fingerprints: a release can support another
+    /// algorithm.
+    ///
+    /// ```
+    /// use std::collections::HashMap;
+    /// use trousseau::{Ciphertext, Context, FingerprintUsage, Key, Keyring};
+    ///
+    /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
+    /// # let (old, new) = (Key::generate()?, Key::generate()?);
+    /// # let email = "user@example.com";
+    /// # let copy = Key::from_text(old.to_text().expose())?;
+    /// let usage = FingerprintUsage::new("account-by-email")?;
+    /// // From each stored fingerprint to the record ID and the encrypted email.
+    /// let mut accounts: HashMap<String, (&str, String)> = HashMap::new();
+    ///
+    /// // Store.
+    /// # let keyring = Keyring::builder(copy).build()?;
+    /// let context = Context::for_record("email", "user-42")?;
+    /// let encrypted = keyring.encrypt(email, &context)?.to_text();
+    /// let fingerprint = keyring.fingerprint(email, &usage).to_text();
+    /// accounts.insert(fingerprint, ("user-42", encrypted));
+    ///
+    /// // Search, here after a change of key.
+    /// let keyring = Keyring::builder(new).secondary(old).build()?;
+    /// let mut found = Vec::new();
+    /// for fingerprint in keyring.fingerprints(email, &usage) {
+    ///     let Some((id, encrypted)) = accounts.get(&fingerprint.to_text()) else {
+    ///         continue;
+    ///     };
+    ///     // Check that the fingerprint belongs to this record.
+    ///     let context = Context::for_record("email", id)?;
+    ///     let stored = keyring.decrypt_string(&Ciphertext::from_text(encrypted)?, &context)?;
+    ///     if stored.expose() == email {
+    ///         found.push(*id);
+    ///     }
+    /// }
+    /// assert_eq!(found, ["user-42"]);
+    /// # Ok(())
+    /// # }
+    /// ```
+    ///
+    /// # Using the result of the search
+    ///
+    /// - **Check each record found**, as above. Fingerprints are not bound to their
+    ///   record, so an attacker who can write to the storage can copy or move them.
+    ///   Decrypt the value that the record stores, with a context that contains the
+    ///   identifier of that record, and compare it with the value searched for.
+    /// - A counter or a limit has to add up what is stored under all these
+    ///   fingerprints. Otherwise, a change of key or algorithm splits or resets it.
+    /// - A search in a database or a key-value store does not take a constant time,
+    ///   unlike a comparison of two [`Fingerprint`]s.
+    ///
+    /// Normalise the value in the same way as before storing. The limits on untrusted
+    /// values and on how often they are tried are those of
+    /// [`fingerprint`](Self::fingerprint).
+    #[must_use]
+    pub fn fingerprints(
+        &self,
+        value: &(impl AsRef<[u8]> + ?Sized),
+        usage: &FingerprintUsage,
+    ) -> Vec<Fingerprint> {
+        let value = value.as_ref();
+        let secondary = self.secondary.iter().map(|(id, subkeys)| (*id, subkeys));
+        let mut fingerprints = Vec::new();
+        for (id, subkeys) in iter::once((self.current_id, &self.current)).chain(secondary) {
+            for algorithm in FingerprintAlgorithm::ALL {
+                fingerprints.push(compute_fingerprint(algorithm, id, subkeys, usage, value));
+            }
+        }
+        fingerprints
+    }
+
     /// Returns the ID of the current key.
     #[must_use]
     pub fn current_key_id(&self) -> KeyId {
@@ -324,25 +509,37 @@ impl Keyring {
     /// Returns the IDs of all the keys, including the current one, in no
     /// particular order.
     pub fn key_ids(&self) -> impl Iterator<Item = KeyId> {
-        iter::once(self.current_id).chain(self.decryption_only.keys().copied())
+        iter::once(self.current_id).chain(self.secondary.keys().copied())
     }
 
-    fn subkey(&self, id: KeyId) -> Result<&Subkey, DecryptError> {
+    fn subkeys(&self, id: KeyId) -> Result<&Subkeys, DecryptError> {
         if id == self.current_id {
             return Ok(&self.current);
         }
-        self.decryption_only
-            .get(&id)
-            .ok_or(DecryptError::UnknownKey(id))
+        self.secondary.get(&id).ok_or(DecryptError::UnknownKey(id))
     }
 }
 
-/// Shows only the ID of the current key and the algorithm.
+fn compute_fingerprint(
+    algorithm: FingerprintAlgorithm,
+    key_id: KeyId,
+    subkeys: &Subkeys,
+    usage: &FingerprintUsage,
+    value: &[u8],
+) -> Fingerprint {
+    let subkey = match algorithm {
+        FingerprintAlgorithm::HmacSha256 => &subkeys.hmac_sha_256,
+    };
+    fingerprint::compute(algorithm, key_id, subkey, usage, value)
+}
+
+/// Shows only the ID of the current key and the algorithms.
 impl fmt::Debug for Keyring {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("Keyring")
             .field("current_key_id", &self.current_id)
             .field("algorithm", &self.algorithm)
+            .field("fingerprint_algorithm", &self.fingerprint_algorithm)
             .finish_non_exhaustive()
     }
 }

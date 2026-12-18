@@ -4,9 +4,10 @@ mod common;
 
 use std::error::Error;
 
-use common::{KEY_A, KEY_B, context, key, keyring};
+use common::{KEY_A, KEY_B, context, key, keyring, usage};
 use trousseau::{
-    Algorithm, Ciphertext, ContextError, DecryptError, EncryptError, Key, KeyError, Keyring,
+    Algorithm, Ciphertext, ContextError, DecryptError, EncryptError, Fingerprint,
+    FingerprintAlgorithm, FingerprintError, FingerprintUsageError, Key, KeyError, Keyring,
     KeyringError, ReencryptError,
 };
 
@@ -19,7 +20,7 @@ fn debug_output_shows_only_public_values() {
     let ciphertext = keyring.encrypt("hidden-plaintext", &context).unwrap();
     let bytes = keyring.decrypt(&ciphertext, &context).unwrap();
     let string = keyring.decrypt_string(&ciphertext, &context).unwrap();
-    let builder = Keyring::builder(key(KEY_A)).decryption_only(key(KEY_B));
+    let builder = Keyring::builder(key(KEY_A)).secondary(key(KEY_B));
     let id = "eec80030debc29a549d6841c1caa16cd";
 
     assert_eq!(format!("{:?}", key(KEY_A)), "Key { .. }");
@@ -30,18 +31,61 @@ fn debug_output_shows_only_public_values() {
     assert_eq!(format!("{string:?}"), "SecretString { .. }");
     assert_eq!(
         format!("{builder:?}"),
-        "KeyringBuilder { current: Key { .. }, decryption_only: [Key { .. }], \
-         algorithm: XChaCha20Poly1305 }"
+        "KeyringBuilder { current: Key { .. }, secondary: [Key { .. }], \
+         algorithm: XChaCha20Poly1305, fingerprint_algorithm: HmacSha256 }"
     );
     assert_eq!(
         format!("{keyring:?}"),
-        format!("Keyring {{ current_key_id: {id}, algorithm: XChaCha20Poly1305, .. }}")
+        format!(
+            "Keyring {{ current_key_id: {id}, algorithm: XChaCha20Poly1305, \
+             fingerprint_algorithm: HmacSha256, .. }}"
+        )
     );
     assert_eq!(
         format!("{ciphertext:?}"),
         format!("Ciphertext {{ version: 1, algorithm: Ok(XChaCha20Poly1305), key_id: Ok({id}) }}")
     );
     assert_eq!(format!("{:?}", Algorithm::default()), "XChaCha20Poly1305");
+}
+
+// crate-baseline#NFR-3
+#[test]
+fn the_debug_output_of_fingerprints_shows_only_public_values() {
+    let usage = usage("hidden-usage");
+    let keyring = keyring(KEY_A, &[]);
+    let fingerprint = keyring.fingerprint("hidden-value", &usage);
+    let expected = "Fingerprint { version: 1, algorithm: HmacSha256, \
+                    key_id: eec80030debc29a549d6841c1caa16cd, .. }";
+
+    assert_eq!(format!("{usage:?}"), "FingerprintUsage { .. }");
+    assert_eq!(format!("{fingerprint:?}"), expected);
+    assert_eq!(
+        format!("{:?}", keyring.fingerprints("hidden-value", &usage)),
+        format!("[{expected}]")
+    );
+    assert_eq!(
+        format!("{:?}", FingerprintAlgorithm::default()),
+        "HmacSha256"
+    );
+}
+
+// crate-baseline#NFR-3
+#[test]
+fn a_refused_fingerprint_is_not_in_the_error() {
+    for (bytes, expected) in [
+        (
+            [0xfe, 0xab, 0xcd],
+            "UnsupportedVersion(254) unsupported fingerprint version 254",
+        ),
+        (
+            [1, 0xab, 0xcd],
+            "UnsupportedAlgorithm(171) unsupported fingerprint algorithm 171",
+        ),
+        ([1, 1, 0xcd], "Malformed malformed fingerprint"),
+    ] {
+        let error = Fingerprint::from_bytes(&bytes).unwrap_err();
+        assert_eq!(format!("{error:?} {error}"), expected);
+    }
 }
 
 // crate-baseline#NFR-3
@@ -54,12 +98,12 @@ fn the_debug_output_of_an_invalid_ciphertext_shows_no_data() {
     );
 }
 
-// crate-baseline#NFR-3. Errors hold nothing but a key ID, so their messages are
-// fixed.
+// crate-baseline#NFR-3. Errors hold nothing but a key ID, a version or an
+// algorithm, so their messages are fixed.
 #[test]
 fn error_messages_are_fixed_texts() {
     let key_id = key(KEY_A).id();
-    let errors: [(&dyn Error, &str); 17] = [
+    let errors: [(&dyn Error, &str); 22] = [
         (&KeyError::Malformed, "malformed key"),
         (&KeyError::RandomSource, "the random source failed"),
         (
@@ -76,6 +120,23 @@ fn error_messages_are_fixed_texts() {
             &ContextError::RecordTooLong,
             "the record identifier is longer than 1024 bytes",
         ),
+        (
+            &FingerprintUsageError::Empty,
+            "the fingerprint usage is empty",
+        ),
+        (
+            &FingerprintUsageError::TooLong,
+            "the fingerprint usage is longer than 255 bytes",
+        ),
+        (
+            &FingerprintError::UnsupportedVersion(2),
+            "unsupported fingerprint version 2",
+        ),
+        (
+            &FingerprintError::UnsupportedAlgorithm(255),
+            "unsupported fingerprint algorithm 255",
+        ),
+        (&FingerprintError::Malformed, "malformed fingerprint"),
         (
             &EncryptError::PlaintextTooLong,
             "the plaintext is too long for the algorithm",

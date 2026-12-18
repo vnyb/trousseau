@@ -2,10 +2,12 @@
 
 mod common;
 
-use common::{KEY_A, KEY_B, context, keyring};
+use common::{KEY_A, KEY_B, context, keyring, usage};
 use proptest::collection::vec;
 use proptest::prelude::*;
-use trousseau::{Ciphertext, Context, DecryptError, Key};
+use trousseau::{
+    Ciphertext, Context, DecryptError, Fingerprint, FingerprintError, FingerprintUsage, Key,
+};
 
 proptest! {
     // encryption#AC-4.1 and encryption#AC-8.1
@@ -123,6 +125,82 @@ proptest! {
         let result = Context::for_record(vec![b'u'; usage], vec![b'r'; record]);
         let valid = (1..=255).contains(&usage) && (1..=1024).contains(&record);
         prop_assert_eq!(result.is_ok(), valid);
+    }
+
+    // fingerprints#AC-3.2 and fingerprints#AC-5.1
+    #[test]
+    fn any_fingerprint_is_read_back_and_found(
+        value in vec(any::<u8>(), 0..300),
+        usage in vec(any::<u8>(), 1..=255),
+    ) {
+        let usage = FingerprintUsage::new(usage).unwrap();
+        let stored = keyring(KEY_A, &[]).fingerprint(&value, &usage);
+        let from_text = Fingerprint::from_text(&stored.to_text()).unwrap();
+        let from_bytes = Fingerprint::from_bytes(stored.as_bytes()).unwrap();
+        prop_assert_eq!(&from_text, &stored);
+        prop_assert_eq!(&from_bytes, &stored);
+        prop_assert!(keyring(KEY_B, &[KEY_A]).fingerprints(&value, &usage).contains(&from_text));
+    }
+
+    // fingerprints#AC-1.2 and fingerprints#AC-2.2: the results are equal only for the
+    // same usage and value. Short inputs often move the boundary between the two.
+    #[test]
+    fn different_usages_or_values_never_have_the_same_result(
+        one in (vec(0..3u8, 1..4), vec(0..3u8, 0..4)),
+        two in (vec(0..3u8, 1..4), vec(0..3u8, 0..4)),
+    ) {
+        let keyring = keyring(KEY_A, &[]);
+        let compute = |(usage, value): &(Vec<u8>, Vec<u8>)| {
+            keyring.fingerprint(value, &FingerprintUsage::new(usage).unwrap())
+        };
+        prop_assert_eq!(compute(&one) == compute(&two), one == two);
+    }
+
+    // crate-baseline#NFR-5 and fingerprints#FR-5
+    #[test]
+    fn arbitrary_bytes_are_a_fingerprint_only_with_a_valid_header_and_length(
+        start in prop_oneof![Just(vec![]), Just(vec![1]), Just(vec![1, 1])],
+        rest in prop_oneof![vec(any::<u8>(), 0..100), vec(any::<u8>(), 48)],
+    ) {
+        let bytes = [start, rest].concat();
+        let expected = match bytes.as_slice() {
+            [] | [_] => Err(FingerprintError::Malformed),
+            [1, 1, ..] if bytes.len() == 50 => Ok(()),
+            [1, 1, ..] => Err(FingerprintError::Malformed),
+            [1, algorithm, ..] => Err(FingerprintError::UnsupportedAlgorithm(*algorithm)),
+            [version, ..] => Err(FingerprintError::UnsupportedVersion(*version)),
+        };
+        let read = Fingerprint::from_bytes(&bytes);
+        if let Ok(fingerprint) = &read {
+            prop_assert_eq!(fingerprint.as_bytes().as_slice(), &bytes);
+            let key_id = fingerprint.key_id();
+            prop_assert_eq!(key_id.as_bytes().as_slice(), &bytes[2..18]);
+            // The library never made it.
+            let computed = keyring(KEY_A, &[]).fingerprints("value", &usage("test"));
+            prop_assert!(!computed.contains(fingerprint));
+        }
+        prop_assert_eq!(read.map(drop), expected);
+    }
+
+    // crate-baseline#NFR-5 and fingerprints#FR-4: only the exact text form is read.
+    #[test]
+    fn arbitrary_text_is_refused_or_is_the_text_form_of_a_fingerprint(
+        text in prop_oneof![
+            any::<String>(),
+            "AQ[EFGH][A-Za-z0-9_-]{64}",
+            "AQ[EFGH][A-Za-z0-9+/=_-]{0,80}",
+        ],
+    ) {
+        if let Ok(fingerprint) = Fingerprint::from_text(&text) {
+            prop_assert_eq!(fingerprint.to_text(), text);
+        }
+    }
+
+    // fingerprints#AC-2.3
+    #[test]
+    fn fingerprint_usages_are_accepted_exactly_within_their_limits(len in 0..300usize) {
+        let result = FingerprintUsage::new(vec![b'u'; len]);
+        prop_assert_eq!(result.is_ok(), (1..=255).contains(&len));
     }
 }
 
