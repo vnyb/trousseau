@@ -346,8 +346,8 @@ it.
 A fingerprint recognises a value without storing it
 ([specification](specs/fingerprints/spec.md)). This section describes version 1
 of its format, so that another implementation can compute the same ones
-(fingerprints#FR-8). Version 1 never changes once a release of this library
-contains it. New algorithms can be added to it.
+(fingerprints#FR-8). Version 1 is final: it never changes. New algorithms can be
+added to it.
 
 The [conventions](#conventions) and the [keys](#keys) are those of ciphertexts.
 
