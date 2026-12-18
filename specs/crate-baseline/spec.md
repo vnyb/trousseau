@@ -63,6 +63,8 @@ None.
 - NFR-11: The library contains no `unsafe` code of its own.
 - NFR-12: The library is licensed `MIT OR Apache-2.0`, and all its dependencies
   have permissive licences.
+- NFR-13: The API documentation states how much free stack the library needs,
+  and what happens with less.
 
 ## 8. Open questions
 
