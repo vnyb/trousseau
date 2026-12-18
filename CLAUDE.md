@@ -2,8 +2,9 @@
 
 Rust library crate that encrypts secrets before an application stores them.
 
-- `specs/` says what to build and why (`spec.md`), and how (`design.md`), with
-  one directory per feature. `specs/README.md` holds the conventions.
+- `specs/` says what to build (`spec.md`), and why it is built this way
+  (`design.md`, optional), with one directory per feature. `specs/README.md`
+  holds the conventions.
 - `format.md` describes the ciphertext format byte by byte. Its test vectors are
   in `test-vectors/`. Version 1 is final: never change it, nor the existing
   values of its vectors.
@@ -16,8 +17,8 @@ Rust library crate that encrypts secrets before an application stores them.
   the specs in its `depends-on`. Read `format.md` too for anything that touches
   ciphertexts, keys or contexts.
 - Merging into `main` approves a spec or a design. Implement a new or changed
-  behaviour only once its `spec.md` and `design.md` are in `origin/main`. Never
-  merge a pull request: the user does.
+  behaviour only once its `spec.md`, and its `design.md` if it needs one, are in
+  `origin/main`. Never merge a pull request: the user does.
 - Write specs with `/write-spec` and designs with `/write-design`. Have
   `security-officer` review both before the merge.
 - If a spec is silent, ambiguous or seems wrong, ask. Do not settle the point in

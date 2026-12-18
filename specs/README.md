@@ -1,7 +1,7 @@
 # Specifications
 
 This project follows spec driven development: a feature is implemented only once
-its specification and its design are merged into `main`.
+its specification, and its design if it needs one, are merged into `main`.
 
 ## Layout
 
@@ -12,7 +12,7 @@ specs/
 ├── TEMPLATE-design.md     structure of a design.md
 └── <slug>/
     ├── spec.md            what and why: the requirements
-    └── design.md          how, and why this way: the technical choices
+    └── design.md          why this way: the technical choices (optional)
 ```
 
 - [`crate-baseline`](crate-baseline/spec.md): the purpose of the crate, its
@@ -21,8 +21,9 @@ specs/
 - [`encryption`](encryption/spec.md): encryption, decryption, contexts,
   ciphertexts and re-encryption.
 
-Every other spec depends on `crate-baseline`. It has no `design.md`: the design
-of each feature says how that feature meets the shared requirements.
+Every other spec depends on `crate-baseline`. It has no `design.md`: a decision
+that applies to the whole crate goes in the design of `keyring`, on which the
+other features depend.
 
 The designs of `keyring` and `encryption` are not written yet.
 
@@ -39,8 +40,7 @@ version.
 Specs and designs describe the target state, never the change that leads to it.
 They must read correctly to someone who knows nothing of earlier versions. The
 change itself is in the `git diff`, so they hold no dates and no changelog. Only
-the implementation plan of a design is transitional: it becomes `None.` once
-every step is done.
+the "Proposal" section of a design is temporary (see below).
 
 ## Slugs
 
@@ -52,15 +52,25 @@ every step is done.
 ## What goes where
 
 `spec.md` holds the purpose, non-goals, terms, threat model, requirements and
-acceptance criteria. `design.md` holds the structure of the solution, its public
-interface, the decisions with their rejected alternatives, and the tests that
-show each requirement.
+acceptance criteria. `design.md` holds what the code cannot say: the technical
+decisions, the rejected options and why, the limits accepted, and the
+requirements that no automatic test can show.
 
 If a statement would still be true with a completely different implementation,
 it belongs in `spec.md`. There is one exception: whatever the security of
 callers or the compatibility of stored data relies on is a requirement, even if
 it names a technique. The closed list of algorithms, the source of nonces and
 the key derivation are requirements.
+
+A design does not describe the code. Modules, types and functions are in `src/`
+and the rustdoc, and the tests cite the requirements that they show. A copy of
+these in a design would become wrong without anyone noticing.
+
+A design is useful above all before the code exists. Its "Proposal" section then
+holds what has to be approved: the public interface, any change to `format.md`
+and the implementation steps. The pull request that adds the code removes it.
+
+A feature without a decision worth recording has no `design.md`.
 
 A design never introduces a requirement. If one is missing or wrong, fix
 `spec.md` first.
@@ -119,12 +129,13 @@ it.
 
 ## Workflow
 
-1. Open a pull request with `spec.md` and `design.md`, written from the
-   templates or amended. Have `security-officer` review both.
+1. Open a pull request with `spec.md`, and `design.md` if there is a technical
+   choice to approve, written from the templates or amended. Have
+   `security-officer` review them.
 2. The maintainer merges it, which approves them.
 3. Open a second pull request with the code and its tests, which cite the
-   requirement IDs. It can also correct the design, if the implementation shows
-   that it has to change.
+   requirement IDs. It removes the "Proposal" section of the design, and
+   corrects its decisions if the implementation shows that they have to change.
 
 A fix that restores the specified behaviour needs only the code and its test. To
 remove a feature, delete its directory in the pull request that removes its
