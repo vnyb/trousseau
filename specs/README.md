@@ -25,8 +25,6 @@ Every other spec depends on `crate-baseline`. It has no `design.md`: a decision
 that applies to the whole crate goes in the design of `keyring`, on which the
 other features depend.
 
-The design of `encryption` is not written yet.
-
 [`format.md`](../format.md) stays outside `specs/`. It is neither a spec nor a
 design, but the published contract for other implementations, with its own
 stability rules. Specs and designs link to it and do not repeat it.
