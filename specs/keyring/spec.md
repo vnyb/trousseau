@@ -6,8 +6,8 @@ depends-on: [crate-baseline]
 
 ## 1. Purpose
 
-Hold the keys of an application: one to encrypt, others to decrypt older or
-newer data, each with a public identifier.
+Hold the keys of an application: one for new data, others for older or newer
+data, each with a public identifier.
 
 ## 2. Non-goals
 
@@ -17,12 +17,13 @@ newer data, each with a public identifier.
 ## 3. Terms
 
 - **Key**: 256 uniformly random bits, supplied by the application.
-- **Current key**: the only key used to encrypt.
-- **Decryption-only key**: a key used only to decrypt. It may be older or newer
-  than the current key, so that a new key can be deployed everywhere before it
-  becomes current.
-- **Keyring**: one current key, zero or more decryption-only keys, and the
-  algorithm used to encrypt.
+- **Current key**: the only key used to encrypt, and to make the fingerprints to
+  store.
+- **Secondary key**: a key used only for data that was made under it: to decrypt
+  it, or to find its fingerprints. It may be older or newer than the current
+  key, so that a new key can be deployed everywhere before it becomes current.
+- **Keyring**: one current key, zero or more secondary keys, and the algorithms
+  used to encrypt and to compute fingerprints.
 - **Key ID**: a public identifier derived from a key.
 
 ## 4. Threat model
@@ -49,13 +50,13 @@ reported and no key is returned.
 
 ### FR-2: Keyring
 
-A keyring MUST have exactly one current key and MAY have decryption-only keys,
+A keyring MUST have exactly one current key and MAY have secondary keys,
 whose order has no effect. A keyring holding the same key twice, or two keys
 with the same key ID, MUST be refused.
 
-- AC-2.1: **Given** a current key repeated as a decryption-only key, **when**
+- AC-2.1: **Given** a current key repeated as a secondary key, **when**
   the keyring is built, **then** it is refused.
-- AC-2.2: **Given** the same key twice among the decryption-only keys, **when**
+- AC-2.2: **Given** the same key twice among the secondary keys, **when**
   the keyring is built, **then** it is refused.
 
 ### FR-7: Key identification
