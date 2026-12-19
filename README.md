@@ -126,7 +126,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 ## Find a record by a sensitive value
 
 ```rust
-use trousseau::{Ciphertext, Context, FingerprintUsage, Key, Keyring};
+use trousseau::{Ciphertext, Context, Fingerprint, FingerprintUsage, Key, Keyring};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let keyring = Keyring::builder(Key::generate()?).build()?;
@@ -139,8 +139,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     // When the user signs in, search for all of these. There is at least one for
     // each key of the keyring. In SQL: WHERE email_fingerprint IN (...)
+    // In Rust, compare fingerprints, not their texts: it takes a constant time.
     let searched = keyring.fingerprints("alice@example.com", &usage);
-    assert!(searched.iter().any(|item| item.to_text() == fingerprint));
+    assert!(searched.contains(&Fingerprint::from_text(&fingerprint)?));
 
     // Then check the record found: decrypt its address and compare. Someone who
     // can write to the database could have copied the fingerprint of another user.
