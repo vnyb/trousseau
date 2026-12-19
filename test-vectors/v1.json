@@ -7,7 +7,8 @@
       "text": "trousseau_key_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
       "key_id": "eec80030debc29a549d6841c1caa16cd",
       "subkeys": {
-        "xchacha20-poly1305": "1c92694d5adf60a8ae2df9e4dffdbf8023e5121e7ce8d5fcf25c5768d4b0881e"
+        "xchacha20-poly1305": "1c92694d5adf60a8ae2df9e4dffdbf8023e5121e7ce8d5fcf25c5768d4b0881e",
+        "xaes-256-gcm": "cfbf13040e97d81e4b5fa1248a5523d72015f8823ccd809da2cca43ec4eaf0dd"
       }
     },
     {
@@ -16,7 +17,8 @@
       "text": "trousseau_key_ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8",
       "key_id": "52259e256a4265b601cda795bcc37c8a",
       "subkeys": {
-        "xchacha20-poly1305": "1c83a1d66cea1d2eb1ff3af06c3891b02ec7245e4cfb148f4961f02e7b9ca7e0"
+        "xchacha20-poly1305": "1c83a1d66cea1d2eb1ff3af06c3891b02ec7245e4cfb148f4961f02e7b9ca7e0",
+        "xaes-256-gcm": "2ef2318e773625d8cefa2f92e6048c466bd32d5b6561ebe20513700a911a30af"
       }
     },
     {
@@ -25,7 +27,8 @@
       "text": "trousseau_key_-__7__v_-__7__v_-__7__v_-__7__v_-__7__v_-_8",
       "key_id": "905e5b74bfa115365e9a69e102f3da17",
       "subkeys": {
-        "xchacha20-poly1305": "d9136fa988095fcc38824e869bf631b4a34f1ea808e04ab9c8a3fe638795c030"
+        "xchacha20-poly1305": "d9136fa988095fcc38824e869bf631b4a34f1ea808e04ab9c8a3fe638795c030",
+        "xaes-256-gcm": "e393ba877d65ad036806bb351d53c7cd4e0ef47ed1f8f9935864a80a1baf3c2f"
       }
     }
   ],
@@ -200,6 +203,112 @@
       "plaintext": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fa000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8",
       "bytes": "0101905e5b74bfa115365e9a69e102f3da1748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f9512c51634e799ac3ef24819875c5f0bb8ed0660c62e586705b7158debbd017911a36627db7fe410eb7852fa2f5dcfe2428dba9f923222c4909ee604ac8987e0436f7bbddb6602fb0e1f80b4aa49db6fe54048026d3bdd6ea5bd9683a7b699316b4dc3e00e8100eef4a263f40c843eff8333da7880a2ff46a355b56c12c39b7decd79e164cb937412ce0b7d9ef03e0eaf09886cb7cdcb66509bff4691d80894ce82e8a42e87b3f257830a4af3f7a0cc22e601905f1e4e6c80958fe85e7950c3a7b6e83de2fc2d6be6139213dc3377063882b9c3bb8d9d746166b37d8abef3a24ed36b2e8dfea1ef751bbc9183bc152a7d80612bfabb331632bb831d0b83496ed40884534e535bb2a9bc86bbb948cbb6dff58093aa1833307b3a8525069349ad0786da336b0bdb6c8063ba521acee7f74090f96e043764b7ba352478f4eb822caaa1fa827465b42c2d99c0817ca4b8621669a77e0e8a5b715ab234a553a58500481fcb1876d55707c9c788ff541c11995612a063ce80bd1b83f48494d0086f72a409c56b74078fdc43816a86517aa2c5434a2044c55aae298163eeef33cca8b35f43149d2cd1ebadbb8edd51dd1868973980f3b96630be42dfdc9146f400dd9815d7e8114162e2346c4790f9be850ab4a9c75869a8d7d9d1ff7dc5b3eb429c96a95804b9da7c24bfdfbf62e4087c5e9f7b0e225a2e8ec23ac1bae4deca6cad312bb865527",
       "text": "AQGQXlt0v6EVNl6aaeEC89oXSElKS0xNTk9QUVJTVFVWV1hZWltcXV5flRLFFjTnmaw-8kgZh1xfC7jtBmDGLlhnBbcVjeu9AXkRo2Yn23_kEOt4UvovXc_iQo26n5IyIsSQnuYErImH4ENve73bZgL7Dh-AtKpJ22_lQEgCbTvdbqW9loOntpkxa03D4A6BAO70omP0DIQ-_4Mz2niAov9Go1W1bBLDm33s154WTLk3QSzgt9nvA-Dq8JiGy3zctmUJv_RpHYCJTOguikLoez8leDCkrz96DMIuYBkF8eTmyAlY_oXnlQw6e26D3i_C1r5hOSE9wzdwY4grnDu42ddGFms32KvvOiTtNrLo3-oe91G7yRg7wVKn2AYSv6uzMWMruDHQuDSW7UCIRTTlNbsqm8hru5SMu23_WAk6oYMzB7OoUlBpNJrQeG2jNrC9tsgGO6UhrO5_dAkPluBDdkt7o1JHj064IsqqH6gnRltCwtmcCBfKS4YhZpp34OiltxWrI0pVOlhQBIH8sYdtVXB8nHiP9UHBGZVhKgY86AvRuD9ISU0AhvcqQJxWt0B4_cQ4FqhlF6osVDSiBExVquKYFj7u8zzKizX0MUnSzR6627jt1R3RholzmA87lmML5C39yRRvQA3ZgV1-gRQWLiNGxHkPm-hQq0qcdYaajX2dH_fcWz60KclqlYBLnafCS_379i5Ah8Xp97DiJaLo7COsG65N7KbK0xK7hlUn"
+    },
+    {
+      "id": "xaes-empty",
+      "key": "a",
+      "keyring": [
+        "a"
+      ],
+      "usage": "test",
+      "record": null,
+      "nonce": "404142434445464748494a4b4c4d4e4f5051525354555657",
+      "plaintext": "",
+      "bytes": "0102eec80030debc29a549d6841c1caa16cd404142434445464748494a4b4c4d4e4f5051525354555657a7586c7563ba973b7838fc33e6f11284",
+      "text": "AQLuyAAw3rwppUnWhBwcqhbNQEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXp1hsdWO6lzt4OPwz5vEShA"
+    },
+    {
+      "id": "xaes-record",
+      "key": "a",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "nonce": "58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f",
+      "plaintext": "6e6f742061207265616c20736563726574",
+      "bytes": "0102eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f1f9481bb347536ae78544a5f12bbc5221f6a68faf5b21e255738e3928853a34a74",
+      "text": "AQLuyAAw3rwppUnWhBwcqhbNWFlaW1xdXl9gYWJjZGVmZ2hpamtsbW5vH5SBuzR1Nq54VEpfErvFIh9qaPr1sh4lVzjjkohTo0p0"
+    },
+    {
+      "id": "xaes-other-key",
+      "key": "b",
+      "keyring": [
+        "b"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "nonce": "88898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f",
+      "plaintext": "6e6f742061207265616c20736563726574",
+      "bytes": "010252259e256a4265b601cda795bcc37c8a88898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f9d664d4ed0099c7e5ab1dd2e14e60fd7039e6bd5fdf2b00efebf5851e8aa9c12a7",
+      "text": "AQJSJZ4lakJltgHNp5W8w3yKiImKi4yNjo-QkZKTlJWWl5iZmpucnZ6fnWZNTtAJnH5asd0uFOYP1wOea9X98rAO_r9YUeiqnBKn"
+    },
+    {
+      "id": "xaes-not-utf8",
+      "key": "a",
+      "keyring": [
+        "a"
+      ],
+      "usage": "test",
+      "record": null,
+      "nonce": "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7",
+      "plaintext": "fffe0080",
+      "bytes": "0102eec80030debc29a549d6841c1caa16cda0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b70aa810f9010c21f11414cfa6b02c7eec75ef190f",
+      "text": "AQLuyAAw3rwppUnWhBwcqhbNoKGio6SlpqeoqaqrrK2ur7CxsrO0tba3CqgQ-QEMIfEUFM-msCx-7HXvGQ8"
+    },
+    {
+      "id": "xaes-several-blocks",
+      "key": "b",
+      "keyring": [
+        "b"
+      ],
+      "usage": "test",
+      "record": null,
+      "nonce": "b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecf",
+      "plaintext": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f60616263",
+      "bytes": "010252259e256a4265b601cda795bcc37c8ab8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfe7719c04dd3006bf8baaa4eb5a0057518ba25957559e0135b3b1331770c686e347978ca5b9269403b33877b25fbed4761e9114b77a6fc35c2d8e5801c5a3df323fea77cb53e00d9eaa2d3b1d5b392cae157f3bd7c43f472893515877281f2ecc6af5e7c173bec285b60028f7a2cf4b4947d0452d",
+      "text": "AQJSJZ4lakJltgHNp5W8w3yKuLm6u7y9vr_AwcLDxMXGx8jJysvMzc7P53GcBN0wBr-LqqTrWgBXUYuiWVdVngE1s7EzF3DGhuNHl4yluSaUA7M4d7JfvtR2HpEUt3pvw1wtjlgBxaPfMj_qd8tT4A2eqi07HVs5LK4VfzvXxD9HKJNRWHcoHy7MavXnwXO-woW2ACj3os9LSUfQRS0"
+    },
+    {
+      "id": "xaes-longest-context",
+      "key": "a",
+      "keyring": [
+        "a"
+      ],
+      "usage": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+      "record": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+      "nonce": "d0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7",
+      "plaintext": "6e6f742061207265616c20736563726574",
+      "bytes": "0102eec80030debc29a549d6841c1caa16cdd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e730f022c7826e28dc4616d7741250783bacd0a531b6240c56b4922b902d0ca11808",
+      "text": "AQLuyAAw3rwppUnWhBwcqhbN0NHS09TV1tfY2drb3N3e3-Dh4uPk5ebnMPAix4JuKNxGFtd0ElB4O6zQpTG2JAxWtJIrkC0MoRgI"
+    },
+    {
+      "id": "xaes-several-keys",
+      "key": "b",
+      "keyring": [
+        "a",
+        "c",
+        "b"
+      ],
+      "usage": "test",
+      "record": null,
+      "nonce": "303132333435363738393a3b3c3d3e3f4041424344454647",
+      "plaintext": "6e6f742061207265616c20736563726574",
+      "bytes": "010252259e256a4265b601cda795bcc37c8a303132333435363738393a3b3c3d3e3f40414243444546472d46d03c75a8e3e77ee9bc47062519900902c4f051c98fd82aadf82de7d1944d0c",
+      "text": "AQJSJZ4lakJltgHNp5W8w3yKMDEyMzQ1Njc4OTo7PD0-P0BBQkNERUZHLUbQPHWo4-d-6bxHBiUZkAkCxPBRyY_YKq34LefRlE0M"
+    },
+    {
+      "id": "xaes-long",
+      "key": "c",
+      "keyring": [
+        "c"
+      ],
+      "usage": "test",
+      "record": null,
+      "nonce": "48494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f",
+      "plaintext": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3",
+      "bytes": "0102905e5b74bfa115365e9a69e102f3da1748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5faf015bda6e79ae3971051fa6415056d1b7c53ae1be6ed8580da6d6f49b696f2ae76a919e9e7277b4a3ade0c981321f089fcb4cdd0eccc823c4221df2cb334cba27ccd7c19f1387ccd3df6ae1284194f38e3e86849cbcfcdf4948bd2da9088fd557ab37abe7ac5cd3ac9fd6d485b4ffa6d6910ac5bb70f9f194273d8915057488dc4f40956e0b637844550511f9b7180274d6c9e746fe77a29258ff35b4772adbc3ee9e37bcc81d662c316c6e803457d8d525ad866b43caa025865579d16855b7cb7c959db7775172aed16132be44a3c14ff0a9f5cf4f4dadc9cb7859757c92ae3de38625e522fc011f1484065fda91a90f804df4361fd71f8b8f11046af649549af9802d1c3a7b533927eed62a035f6fdb1a6ce6eb3f569165bff35686badf97d6cc7ab28cdd0881876034dcefba183cc920db09448ab3e360e527f12a7bc6a80747efc9e9bd67048826024c250cb8b7a5cc9a0c48218eed0ac3ad68c9d9a52c36df7e74e9dca83955834700aa4da4434b3663b11fc2ec1b8046fc7731872d21c9a171718da1a19eef091623981eb3531da54e24d2dd0bf9c5e72caa92c36c9bc90f2d067deeb18b2732990f6925de12988974958b5f3aeea1b2887c79f7f1caec53dd2c96978543fae48cedea57a96f851f0a52dafe362ee4498a425c878178c34e7a45ee30bcef9a5a65e72d44d6b24baf49a3c13c0ec1559e427b5c35cd7487d31227",
+      "text": "AQKQXlt0v6EVNl6aaeEC89oXSElKS0xNTk9QUVJTVFVWV1hZWltcXV5frwFb2m55rjlxBR-mQVBW0bfFOuG-bthYDabW9JtpbyrnapGennJ3tKOt4MmBMh8In8tM3Q7MyCPEIh3yyzNMuifM18GfE4fM099q4ShBlPOOPoaEnLz830lIvS2pCI_VV6s3q-esXNOsn9bUhbT_ptaRCsW7cPnxlCc9iRUFdIjcT0CVbgtjeERVBRH5txgCdNbJ50b-d6KSWP81tHcq28Punje8yB1mLDFsboA0V9jVJa2Ga0PKoCWGVXnRaFW3y3yVnbd3UXKu0WEyvkSjwU_wqfXPT02tyct4WXV8kq4944Yl5SL8AR8UhAZf2pGpD4BN9DYf1x-LjxEEavZJVJr5gC0cOntTOSfu1ioDX2_bGmzm6z9WkWW_81aGut-X1sx6sozdCIGHYDTc77oYPMkg2wlEirPjYOUn8Sp7xqgHR-_J6b1nBIgmAkwlDLi3pcyaDEghju0Kw61oydmlLDbffnTp3Kg5VYNHAKpNpENLNmOxH8LsG4BG_Hcxhy0hyaFxcY2hoZ7vCRYjmB6zUx2lTiTS3Qv5xecsqpLDbJvJDy0Gfe6xiycymQ9pJd4SmIl0lYtfOu6hsoh8effxyuxT3SyWl4VD-uSM7epXqW-FHwpS2v42LuRJikJch4F4w056Re4wvO-aWmXnLUTWskuvSaPBPA7BVZ5Ce1w1zXSH0xIn"
     }
   ],
   "invalid": [
@@ -753,6 +862,234 @@
       "record": null,
       "read_as": "string",
       "bytes": "0101eec80030debc29a549d6841c1caa16cd606162636465666768696a6b6c6d6e6f7071727374757677f3371910cdba25c95b0d03a3f28d93903762f9"
+    },
+    {
+      "id": "xaes-too-short",
+      "error": "malformed",
+      "keyring": [
+        "a"
+      ],
+      "usage": "test",
+      "record": null,
+      "read_as": "bytes",
+      "bytes": "0102eec80030debc29a549d6841c1caa16cd404142434445464748494a4b4c4d4e4f5051525354555657a7586c7563ba973b7838fc33e6f112"
+    },
+    {
+      "id": "xaes-too-short-and-unknown-key",
+      "error": "malformed",
+      "keyring": [
+        "b"
+      ],
+      "usage": "test",
+      "record": null,
+      "read_as": "bytes",
+      "bytes": "0102eec80030debc29a549d6841c1caa16cd404142434445464748494a4b4c4d4e4f5051525354555657a7586c7563ba973b7838fc33e6f112"
+    },
+    {
+      "id": "xaes-unknown-key",
+      "error": "unknown-key",
+      "keyring": [
+        "b"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "0102eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f1f9481bb347536ae78544a5f12bbc5221f6a68faf5b21e255738e3928853a34a74",
+      "key_id": "eec80030debc29a549d6841c1caa16cd"
+    },
+    {
+      "id": "xaes-nonce-first-half-altered",
+      "error": "authentication",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "0102eec80030debc29a549d6841c1caa16cd59595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f1f9481bb347536ae78544a5f12bbc5221f6a68faf5b21e255738e3928853a34a74"
+    },
+    {
+      "id": "xaes-nonce-second-half-altered",
+      "error": "authentication",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "0102eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6e1f9481bb347536ae78544a5f12bbc5221f6a68faf5b21e255738e3928853a34a74"
+    },
+    {
+      "id": "xaes-content-altered",
+      "error": "authentication",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "0102eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f1e9481bb347536ae78544a5f12bbc5221f6a68faf5b21e255738e3928853a34a74"
+    },
+    {
+      "id": "xaes-tag-altered",
+      "error": "authentication",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "0102eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f1f9481bb347536ae78544a5f12bbc5221f6a68faf5b21e255738e3928853a34a75"
+    },
+    {
+      "id": "xaes-other-record",
+      "error": "authentication",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-43",
+      "read_as": "bytes",
+      "bytes": "0102eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f1f9481bb347536ae78544a5f12bbc5221f6a68faf5b21e255738e3928853a34a74"
+    },
+    {
+      "id": "xchacha20-stated-as-xaes",
+      "error": "authentication",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "0102eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6ff0acf6812db40de18255fea506dcc85f2c2d555d30b42005bbf12ee74f4ad81524"
+    },
+    {
+      "id": "xaes-stated-as-xchacha20",
+      "error": "authentication",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "0101eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f1f9481bb347536ae78544a5f12bbc5221f6a68faf5b21e255738e3928853a34a74"
+    },
+    {
+      "id": "xaes-version-not-authenticated",
+      "error": "authentication",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "0102eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f1f9481bb347536ae78544a5f12bbc5221fb092e749140393cf798296a09bde8969",
+      "authenticated_data": "02eec80030debc29a549d6841c1caa16cd096170692d746f6b656e0007757365722d3432"
+    },
+    {
+      "id": "xaes-version-authenticated-as-two",
+      "error": "authentication",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "0102eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f1f9481bb347536ae78544a5f12bbc5221fcbc5ce21867ac901eee0e78253e96b99",
+      "authenticated_data": "0202eec80030debc29a549d6841c1caa16cd096170692d746f6b656e0007757365722d3432"
+    },
+    {
+      "id": "xaes-algorithm-not-authenticated",
+      "error": "authentication",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "0102eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f1f9481bb347536ae78544a5f12bbc5221f113fd39d20677f99af81e3aa9b94a884",
+      "authenticated_data": "01eec80030debc29a549d6841c1caa16cd096170692d746f6b656e0007757365722d3432"
+    },
+    {
+      "id": "xaes-algorithm-authenticated-as-one",
+      "error": "authentication",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "0102eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f1f9481bb347536ae78544a5f12bbc5221fcbd357c1662a41bb6e3591fd59a30055",
+      "authenticated_data": "0101eec80030debc29a549d6841c1caa16cd096170692d746f6b656e0007757365722d3432"
+    },
+    {
+      "id": "xaes-key-id-not-authenticated",
+      "error": "authentication",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "0102eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f1f9481bb347536ae78544a5f12bbc5221f6b61d99051b7745f76c5451693f72266",
+      "authenticated_data": "0102096170692d746f6b656e0007757365722d3432"
+    },
+    {
+      "id": "xaes-key-id-of-another-key-authenticated",
+      "error": "authentication",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "0102eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f1f9481bb347536ae78544a5f12bbc5221f3af015a28f74effd319fb0769ba24d7b",
+      "authenticated_data": "010252259e256a4265b601cda795bcc37c8a096170692d746f6b656e0007757365722d3432"
+    },
+    {
+      "id": "xaes-context-not-authenticated",
+      "error": "authentication",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "0102eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f1f9481bb347536ae78544a5f12bbc5221f83c24e95c63a573fe0891cfa60604428",
+      "authenticated_data": "0102eec80030debc29a549d6841c1caa16cd"
+    },
+    {
+      "id": "xaes-raw-key-used",
+      "error": "authentication",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "0102eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6ff4c1fa7d2f3b01b0fd3d6ba20a877da61c61aab1437b87173fa2933e287086b6a5"
+    },
+    {
+      "id": "xaes-subkey-of-xchacha20-used",
+      "error": "authentication",
+      "keyring": [
+        "a"
+      ],
+      "usage": "api-token",
+      "record": "user-42",
+      "read_as": "bytes",
+      "bytes": "0102eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6ffe84fe78be971118e7e8949715dc3a5eded4cc6103fdc10a5d98eb06417c99589e"
+    },
+    {
+      "id": "xaes-not-utf8-as-string",
+      "error": "invalid-text",
+      "keyring": [
+        "a"
+      ],
+      "usage": "test",
+      "record": null,
+      "read_as": "string",
+      "bytes": "0102eec80030debc29a549d6841c1caa16cda0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b70aa810f9010c21f11414cfa6b02c7eec75ef190f"
     }
   ],
   "invalid_keys": [
@@ -917,6 +1254,13 @@
       "key_id": {
         "error": "malformed"
       }
+    },
+    {
+      "id": "xaes",
+      "bytes": "0102eec80030debc29a549d6841c1caa16cd58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f1f9481bb347536ae78544a5f12bbc5221f6a68faf5b21e255738e3928853a34a74",
+      "format_version": 1,
+      "algorithm": 2,
+      "key_id": "eec80030debc29a549d6841c1caa16cd"
     }
   ]
 }

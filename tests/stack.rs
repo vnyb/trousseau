@@ -4,14 +4,16 @@
 //! Linux lets a process read its own memory as a file, without unsafe code.
 #![cfg(target_os = "linux")]
 
+mod algorithms;
 mod common;
 
 use std::fs::File;
 use std::hint::black_box;
 use std::os::unix::fs::FileExt;
 
+use algorithms::{ALGORITHMS, keyring_with};
 use common::{KEY_A, KEY_B, context, key, keyring, usage};
-use trousseau::{DecryptError, Key, KeyError, Keyring};
+use trousseau::{Algorithm, DecryptError, Key, KeyError, Keyring};
 
 const KIB: usize = 1024;
 
@@ -76,12 +78,25 @@ fn key_operations_erase_the_stack() {
 
 #[test]
 fn keyring_operations_erase_the_stack() {
-    let (old, new) = (keyring(KEY_A, &[]), keyring(KEY_B, &[KEY_A]));
-    let (right, wrong) = (context("test", None), context("other", None));
-    let text = old.encrypt("not a real secret", &right).unwrap();
-    let not_text = old.encrypt(b"not a real secret \xff", &right).unwrap();
+    // Dependencies use other code for several blocks at once, up to 1,024 bytes.
+    for text in [
+        "not a real secret".to_owned(),
+        "not a real secret".repeat(200),
+    ] {
+        for algorithm in ALGORITHMS {
+            check_keyring_operations(algorithm, &text);
+        }
+    }
+}
 
-    assert_stack_erased(|| drop(old.encrypt("not a real secret", &right).unwrap()));
+fn check_keyring_operations(algorithm: Algorithm, plaintext: &str) {
+    let old = keyring_with(algorithm, KEY_A, &[]);
+    let (right, wrong) = (context("test", None), context("other", None));
+    let text = old.encrypt(plaintext, &right).unwrap();
+    let not_text = [plaintext.as_bytes(), b"\xff"].concat();
+    let not_text = old.encrypt(&not_text, &right).unwrap();
+
+    assert_stack_erased(|| drop(old.encrypt(plaintext, &right).unwrap()));
     assert_stack_erased(|| drop(old.decrypt(&text, &right).unwrap()));
     assert_stack_erased(|| {
         let error = old.decrypt(&text, &wrong).unwrap_err();
@@ -92,7 +107,10 @@ fn keyring_operations_erase_the_stack() {
         let error = old.decrypt_string(&not_text, &right).unwrap_err();
         assert_eq!(error, DecryptError::InvalidText);
     });
-    assert_stack_erased(|| drop(new.reencrypt(&text, &right).unwrap()));
+    for new_algorithm in ALGORITHMS {
+        let new = keyring_with(new_algorithm, KEY_B, &[KEY_A]);
+        assert_stack_erased(|| drop(new.reencrypt(&text, &right).unwrap()));
+    }
 }
 
 #[test]

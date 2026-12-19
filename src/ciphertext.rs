@@ -102,6 +102,9 @@ impl Ciphertext {
 
     /// Returns the algorithm.
     ///
+    /// Read it before decrypting or re-encrypting if you accept only some algorithms:
+    /// a keyring decrypts them all.
+    ///
     /// It is not authenticated until decryption succeeds.
     ///
     /// # Errors

@@ -84,6 +84,14 @@ They have a cost: they show which records have the same value.
 cargo add trousseau
 ```
 
+The library needs Rust 1.88 or later. On Rust 1.88, Cargo can select a version
+of the `aes` crate that needs Rust 1.89. If the build fails for this reason,
+select an earlier one:
+
+```sh
+cargo update -p aes --precise 0.9.2
+```
+
 ## Encrypt a secret
 
 ```rust
@@ -176,6 +184,30 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 If the application runs on several instances, or stores fingerprints, follow the
 steps in the [crate documentation](https://docs.rs/trousseau). Their order
 matters.
+
+## Choose the algorithm
+
+Secrets are encrypted with XChaCha20-Poly1305. Keep this default unless you have
+to use AES. In that case, choose XAES-256-GCM:
+
+```rust
+use trousseau::{Algorithm, Context, Key, Keyring};
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let keyring = Keyring::builder(Key::generate()?)
+        .algorithm(Algorithm::Xaes256Gcm)
+        .build()?;
+    let context = Context::for_record("api-token", "user-42")?;
+    let ciphertext = keyring.encrypt("not a real secret", &context)?;
+    assert_eq!(ciphertext.algorithm()?, Algorithm::Xaes256Gcm);
+
+    Ok(())
+}
+```
+
+This does not provide FIPS 140 validation. A keyring decrypts both algorithms,
+whichever one it uses to encrypt. If the application runs on several instances,
+choose the new algorithm only once all of them can decrypt it.
 
 ## What it does not do
 

@@ -9,7 +9,7 @@ use common::{KEY_A, KEY_B, context, usage};
 use serde::Deserialize;
 use serde_json::Value;
 use trousseau::{
-    Ciphertext, Context, ContextError, DecryptError, Fingerprint, FingerprintAlgorithm,
+    Algorithm, Ciphertext, Context, ContextError, DecryptError, Fingerprint, FingerprintAlgorithm,
     FingerprintError, FingerprintUsage, FingerprintUsageError, Key, KeyError, Keyring,
 };
 
@@ -124,6 +124,15 @@ fn describe(error: DecryptError) -> (&'static str, Option<String>) {
     }
 }
 
+/// The identifier of an algorithm in format.md. It is not public in the API.
+fn identifier(algorithm: Algorithm) -> u8 {
+    match algorithm {
+        Algorithm::XChaCha20Poly1305 => 1,
+        Algorithm::Xaes256Gcm => 2,
+        _ => panic!("an algorithm without an identifier here"),
+    }
+}
+
 #[test]
 fn the_keys_of_the_other_tests_are_those_of_the_vectors() {
     let keys = vectors().keys;
@@ -146,7 +155,7 @@ fn keys_have_their_published_text_and_id() {
 #[test]
 fn valid_vectors_decrypt_to_their_plaintext() {
     let vectors = vectors();
-    assert!(!vectors.valid.is_empty());
+    let mut tested = Vec::new();
     for vector in &vectors.valid {
         let keyring = vectors.keyring(&vector.keyring);
         let context = context(&vector.usage, vector.record.as_deref());
@@ -157,6 +166,8 @@ fn valid_vectors_decrypt_to_their_plaintext() {
         assert_eq!(from_bytes, from_text, "{}", vector.id);
         assert_eq!(from_bytes.to_text(), vector.text, "{}", vector.id);
 
+        tested.push(from_text.algorithm().unwrap());
+
         let secret = keyring.decrypt(&from_text, &context).unwrap();
         assert_eq!(secret.expose(), plaintext, "{}", vector.id);
 
@@ -166,6 +177,8 @@ fn valid_vectors_decrypt_to_their_plaintext() {
             Err(_) => assert_eq!(string.unwrap_err(), DecryptError::InvalidText),
         }
     }
+    assert!(tested.contains(&Algorithm::XChaCha20Poly1305));
+    assert!(tested.contains(&Algorithm::Xaes256Gcm));
 }
 
 // encryption#AC-9.2, and the errors of encryption#FR-6
@@ -240,13 +253,12 @@ fn headers_are_read_without_a_key() {
         let version = read.as_ref().map(Ciphertext::version).map_err(Clone::clone);
         assert_eq!(field(version, Value::from), vector.format_version, "{id}");
 
-        // The identifier is not public, but XChaCha20-Poly1305 is the only value.
         let algorithm = read
             .as_ref()
             .map_err(Clone::clone)
             .and_then(Ciphertext::algorithm);
         assert_eq!(
-            field(algorithm, |_| Value::from(1)),
+            field(algorithm, |algorithm| Value::from(identifier(algorithm))),
             vector.algorithm,
             "{id}"
         );

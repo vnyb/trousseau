@@ -222,6 +222,7 @@ impl fmt::Debug for KeyId {
 mod tests {
     use chacha20poly1305::XChaCha20Poly1305;
     use serde_json::Value;
+    use xaes_256_gcm::Xaes256Gcm;
     use zeroize::ZeroizeOnDrop;
 
     use super::*;
@@ -257,11 +258,16 @@ mod tests {
             assert_eq!(key.id().to_string(), vector["key_id"].as_str().unwrap());
 
             let subkeys = vector["subkeys"].as_object().unwrap();
-            assert_eq!(subkeys.len(), 1);
-            assert_eq!(
-                hex(key.subkey(Algorithm::XChaCha20Poly1305).as_bytes()),
-                subkeys["xchacha20-poly1305"].as_str().unwrap()
-            );
+            assert_eq!(subkeys.len(), Algorithm::ALL.len());
+            for (algorithm, name) in [
+                (Algorithm::XChaCha20Poly1305, "xchacha20-poly1305"),
+                (Algorithm::Xaes256Gcm, "xaes-256-gcm"),
+            ] {
+                assert_eq!(
+                    hex(key.subkey(algorithm).as_bytes()),
+                    subkeys[name].as_str().unwrap()
+                );
+            }
         }
     }
 
@@ -315,6 +321,7 @@ mod tests {
         fn assert_erased<T: ZeroizeOnDrop>() {}
         assert_erased::<Sha256>();
         assert_erased::<XChaCha20Poly1305>();
+        assert_erased::<Xaes256Gcm>();
     }
 
     fn zeroed_key() -> Key {

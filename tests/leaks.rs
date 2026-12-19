@@ -1,9 +1,11 @@
 //! Debug output and error messages reveal no secret (crate-baseline#NFR-3).
 
+mod algorithms;
 mod common;
 
 use std::error::Error;
 
+use algorithms::{ALGORITHMS, keyring_with};
 use common::{KEY_A, KEY_B, context, key, keyring, usage};
 use trousseau::{
     Algorithm, Ciphertext, ContextError, DecryptError, EncryptError, Fingerprint,
@@ -15,37 +17,47 @@ use trousseau::{
 // added unnoticed.
 #[test]
 fn debug_output_shows_only_public_values() {
-    let keyring = keyring(KEY_A, &[KEY_B]);
     let context = context("hidden-usage", Some("hidden-record"));
-    let ciphertext = keyring.encrypt("hidden-plaintext", &context).unwrap();
-    let bytes = keyring.decrypt(&ciphertext, &context).unwrap();
-    let string = keyring.decrypt_string(&ciphertext, &context).unwrap();
-    let builder = Keyring::builder(key(KEY_A)).secondary(key(KEY_B));
     let id = "eec80030debc29a549d6841c1caa16cd";
-
     assert_eq!(format!("{:?}", key(KEY_A)), "Key { .. }");
     assert_eq!(format!("{:?}", key(KEY_A).to_text()), "SecretString { .. }");
     assert_eq!(format!("{:?}", key(KEY_A).id()), id);
     assert_eq!(format!("{context:?}"), "Context { .. }");
-    assert_eq!(format!("{bytes:?}"), "SecretBytes { .. }");
-    assert_eq!(format!("{string:?}"), "SecretString { .. }");
-    assert_eq!(
-        format!("{builder:?}"),
-        "KeyringBuilder { current: Key { .. }, secondary: [Key { .. }], \
-         algorithm: XChaCha20Poly1305, fingerprint_algorithm: HmacSha256 }"
-    );
-    assert_eq!(
-        format!("{keyring:?}"),
-        format!(
-            "Keyring {{ current_key_id: {id}, algorithm: XChaCha20Poly1305, \
-             fingerprint_algorithm: HmacSha256, .. }}"
-        )
-    );
-    assert_eq!(
-        format!("{ciphertext:?}"),
-        format!("Ciphertext {{ version: 1, algorithm: Ok(XChaCha20Poly1305), key_id: Ok({id}) }}")
-    );
     assert_eq!(format!("{:?}", Algorithm::default()), "XChaCha20Poly1305");
+
+    for (algorithm, name) in ALGORITHMS
+        .into_iter()
+        .zip(["XChaCha20Poly1305", "Xaes256Gcm"])
+    {
+        let keyring = keyring_with(algorithm, KEY_A, &[KEY_B]);
+        let ciphertext = keyring.encrypt("hidden-plaintext", &context).unwrap();
+        let bytes = keyring.decrypt(&ciphertext, &context).unwrap();
+        let string = keyring.decrypt_string(&ciphertext, &context).unwrap();
+        let builder = Keyring::builder(key(KEY_A))
+            .secondary(key(KEY_B))
+            .algorithm(algorithm);
+
+        assert_eq!(format!("{bytes:?}"), "SecretBytes { .. }");
+        assert_eq!(format!("{string:?}"), "SecretString { .. }");
+        assert_eq!(
+            format!("{builder:?}"),
+            format!(
+                "KeyringBuilder {{ current: Key {{ .. }}, secondary: [Key {{ .. }}], \
+                 algorithm: {name}, fingerprint_algorithm: HmacSha256 }}"
+            )
+        );
+        assert_eq!(
+            format!("{keyring:?}"),
+            format!(
+                "Keyring {{ current_key_id: {id}, algorithm: {name}, \
+                 fingerprint_algorithm: HmacSha256, .. }}"
+            )
+        );
+        assert_eq!(
+            format!("{ciphertext:?}"),
+            format!("Ciphertext {{ version: 1, algorithm: Ok({name}), key_id: Ok({id}) }}")
+        );
+    }
 }
 
 // crate-baseline#NFR-3

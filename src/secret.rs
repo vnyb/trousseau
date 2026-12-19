@@ -10,10 +10,12 @@ use zeroize::Zeroizing;
 /// `zeroize_stack` with this length, on success and on error.
 ///
 /// The deepest computation was measured at 52 KiB, in a debug build on an x86
-/// processor with AVX2. Release builds stay under 5 KiB. The depth depends on the
-/// processor, because dependencies choose their code from its features. Erasing
-/// more would only cost time and need a larger stack. `tests/stack.rs` checks that
-/// this length is enough, to within 4 KiB, on the processor that runs it.
+/// processor with AVX2. Release builds stay under 5 KiB. XAES-256-GCM stays under
+/// 14 KiB in a debug build, but was not measured with VAES or AVX-512. The depth
+/// depends on the processor, because dependencies choose their code from its
+/// features. Erasing more would only cost time and need a larger stack.
+/// `tests/stack.rs` checks that this length is enough, to within 4 KiB, on the
+/// processor that runs it.
 pub(crate) const ERASED_STACK_LEN: usize = 64 * 1024;
 
 /// Secret bytes, erased from memory on drop.
