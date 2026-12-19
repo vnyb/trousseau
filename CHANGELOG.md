@@ -11,7 +11,7 @@ Each release also states any change to:
 - the format versions and algorithms that can be decrypted;
 - the fingerprint versions and algorithms supported, or the default one.
 
-## Unreleased
+## 0.3.0 - 2026-12-19
 
 ### Added
 

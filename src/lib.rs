@@ -41,15 +41,16 @@
 //!   next rotation, without an error.
 //!
 //! ```
-//! use trousseau::{FingerprintUsage, Key, Keyring};
+//! use trousseau::{Fingerprint, FingerprintUsage, Key, Keyring};
 //!
 //! # fn main() -> Result<(), Box<dyn std::error::Error>> {
 //! # let keyring = Keyring::builder(Key::generate()?).build()?;
 //! let usage = FingerprintUsage::new("account-by-email")?;
 //! let stored: String = keyring.fingerprint("user@example.com", &usage).to_text();
 //!
-//! let mut searched = keyring.fingerprints("user@example.com", &usage).into_iter();
-//! assert!(searched.any(|fingerprint| fingerprint.to_text() == stored));
+//! // Compare fingerprints, not their texts: only the former takes a constant time.
+//! let searched = keyring.fingerprints("user@example.com", &usage);
+//! assert!(searched.contains(&Fingerprint::from_text(&stored)?));
 //! # Ok(())
 //! # }
 //! ```
