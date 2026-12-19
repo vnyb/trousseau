@@ -1,15 +1,18 @@
 //! The acceptance criteria of `specs/`, through the public API.
 //!
-//! The criteria on a failing random source (keyring#AC-1.3, encryption#AC-3.3)
-//! and on subkeys (encryption#AC-11.4) need private items: their tests are in
-//! `src/key.rs` and `src/keyring.rs`. Those on test vectors are in
+//! The criteria on a failing random source (keyring#AC-1.3, encryption#AC-3.3),
+//! on subkeys (encryption#AC-11.4) and on the longest data (encryption#AC-3.5,
+//! encryption#AC-6.8) need private items: their tests are in `src/key.rs`,
+//! `src/keyring.rs` and `src/aead.rs`. Those on test vectors are in
 //! `vectors.rs`, and those on fingerprints in `fingerprints.rs`.
 
+mod algorithms;
 mod common;
 
 use std::collections::HashSet;
 use std::error::Error;
 
+use algorithms::{ALGORITHMS, keyring_with};
 use base64ct::{Base64UrlUnpadded, Encoding};
 use common::{KEY_A, KEY_B, context, key, keyring, usage};
 use trousseau::{
@@ -141,48 +144,56 @@ fn encryption_uses_only_the_current_key() {
 // encryption#AC-3.2
 #[test]
 fn encrypting_twice_gives_different_ciphertexts() {
-    let keyring = keyring(KEY_A, &[]);
-    let context = context("test", None);
-    let first = keyring.encrypt(SECRET, &context).unwrap();
-    let second = keyring.encrypt(SECRET, &context).unwrap();
-    assert_ne!(first, second);
-    // The nonces differ, not only the result.
-    assert_ne!(first.as_bytes()[18..42], second.as_bytes()[18..42]);
+    for algorithm in ALGORITHMS {
+        let keyring = keyring_with(algorithm, KEY_A, &[]);
+        let context = context("test", None);
+        let first = keyring.encrypt(SECRET, &context).unwrap();
+        let second = keyring.encrypt(SECRET, &context).unwrap();
+        assert_ne!(first, second);
+        // The nonces differ, not only the result.
+        assert_ne!(first.as_bytes()[18..42], second.as_bytes()[18..42]);
+    }
 }
 
 // encryption#FR-3 and encryption#AC-3.2
 #[test]
 fn every_byte_of_an_encryption_nonce_is_random() {
-    let keyring = keyring(KEY_A, &[]);
-    let context = context("test", None);
-    let nonces: Vec<_> = (0..SAMPLES)
-        .map(|_| nonce(&keyring.encrypt(SECRET, &context).unwrap()))
-        .collect();
-    assert_random(&nonces, 24);
+    for algorithm in ALGORITHMS {
+        let keyring = keyring_with(algorithm, KEY_A, &[]);
+        let context = context("test", None);
+        let nonces: Vec<_> = (0..SAMPLES)
+            .map(|_| nonce(&keyring.encrypt(SECRET, &context).unwrap()))
+            .collect();
+        assert_random(&nonces, 24);
+    }
 }
 
 // encryption#AC-3.4
 #[test]
 fn a_plaintext_of_16_mib_round_trips() {
-    let keyring = keyring(KEY_A, &[]);
-    let context = context("test", None);
-    let plaintext: Vec<u8> = (0..=u8::MAX).cycle().take(16 * 1024 * 1024).collect();
-    let ciphertext = keyring.encrypt(&plaintext, &context).unwrap();
-    let secret = keyring.decrypt(&ciphertext, &context).unwrap();
-    assert!(secret.expose() == plaintext);
+    for algorithm in ALGORITHMS {
+        let keyring = keyring_with(algorithm, KEY_A, &[]);
+        let context = context("test", None);
+        let plaintext: Vec<u8> = (0..=u8::MAX).cycle().take(16 * 1024 * 1024).collect();
+        let ciphertext = keyring.encrypt(&plaintext, &context).unwrap();
+        let secret = keyring.decrypt(&ciphertext, &context).unwrap();
+        assert!(secret.expose() == plaintext);
+    }
 }
 
 // encryption#AC-4.1, with more cases in properties.rs
 #[test]
 fn bytes_and_strings_round_trip() {
-    let keyring = keyring(KEY_A, &[]);
-    let context = context("test", None);
-    for plaintext in ["", SECRET, "clé"] {
-        let ciphertext = keyring.encrypt(plaintext, &context).unwrap();
-        let bytes = keyring.decrypt(&ciphertext, &context).unwrap();
-        assert_eq!(bytes.expose(), plaintext.as_bytes());
-        let text = keyring.decrypt_string(&ciphertext, &context).unwrap();
-        assert_eq!(text.expose(), plaintext);
+    for algorithm in ALGORITHMS {
+        let keyring = keyring_with(algorithm, KEY_A, &[]);
+        let context = context("test", None);
+        for plaintext in ["", SECRET, "clé"] {
+            let ciphertext = keyring.encrypt(plaintext, &context).unwrap();
+            let bytes = keyring.decrypt(&ciphertext, &context).unwrap();
+            assert_eq!(bytes.expose(), plaintext.as_bytes());
+            let text = keyring.decrypt_string(&ciphertext, &context).unwrap();
+            assert_eq!(text.expose(), plaintext);
+        }
     }
 }
 
@@ -218,71 +229,113 @@ fn a_secondary_key_decrypts() {
     assert_eq!(secret.expose(), SECRET.as_bytes());
 }
 
+// encryption#AC-4.4
+#[test]
+fn a_keyring_decrypts_the_ciphertexts_of_every_algorithm() {
+    let context = context("test", None);
+    let keyrings = ALGORITHMS.map(|algorithm| keyring_with(algorithm, KEY_A, &[]));
+    for (encrypting, algorithm) in keyrings.iter().zip(ALGORITHMS) {
+        let ciphertext = encrypting.encrypt(SECRET, &context).unwrap();
+        assert_eq!(ciphertext.algorithm(), Ok(algorithm));
+        for decrypting in &keyrings {
+            let secret = decrypting.decrypt(&ciphertext, &context).unwrap();
+            assert_eq!(secret.expose(), SECRET.as_bytes());
+        }
+    }
+}
+
+// encryption#AC-4.5
+#[test]
+fn a_ciphertext_that_states_another_algorithm_fails_authentication() {
+    let context = context("test", None);
+    let [xchacha, xaes] = ALGORITHMS;
+    for (algorithm, stated, identifier) in [(xchacha, xaes, 0x02), (xaes, xchacha, 0x01)] {
+        for plaintext in ["", SECRET] {
+            let keyring = keyring_with(algorithm, KEY_A, &[]);
+            let ciphertext = keyring.encrypt(plaintext, &context).unwrap();
+            let mut bytes = ciphertext.as_bytes().to_vec();
+            bytes[1] = identifier;
+            let altered = Ciphertext::from_bytes(&bytes).unwrap();
+            assert_eq!(altered.algorithm(), Ok(stated));
+            assert_eq!(
+                keyring.decrypt(&altered, &context).unwrap_err(),
+                DecryptError::Authentication
+            );
+        }
+    }
+}
+
 // encryption#AC-4.3
 #[test]
 fn changed_truncated_or_extended_bytes_do_not_decrypt() {
-    let keyring = keyring(KEY_A, &[]);
-    let context = context("test", None);
-    let original = keyring.encrypt(SECRET, &context).unwrap();
-    let original = original.as_bytes();
-    let refused = |bytes: &[u8]| {
-        Ciphertext::from_bytes(bytes)
-            .and_then(|ciphertext| keyring.decrypt(&ciphertext, &context))
-            .is_err()
-    };
-    assert!(!refused(original));
+    for algorithm in ALGORITHMS {
+        let keyring = keyring_with(algorithm, KEY_A, &[]);
+        let context = context("test", None);
+        let original = keyring.encrypt(SECRET, &context).unwrap();
+        let original = original.as_bytes();
+        let refused = |bytes: &[u8]| {
+            Ciphertext::from_bytes(bytes)
+                .and_then(|ciphertext| keyring.decrypt(&ciphertext, &context))
+                .is_err()
+        };
+        assert!(!refused(original));
 
-    for position in 0..original.len() {
-        for change in 1..=u8::MAX {
-            let mut bytes = original.to_vec();
-            bytes[position] ^= change;
-            assert!(refused(&bytes), "byte {position} changed by {change}");
+        for position in 0..original.len() {
+            for change in 1..=u8::MAX {
+                let mut bytes = original.to_vec();
+                bytes[position] ^= change;
+                assert!(refused(&bytes), "byte {position} changed by {change}");
+            }
+            assert!(refused(&original[..position]), "truncated to {position}");
         }
-        assert!(refused(&original[..position]), "truncated to {position}");
-    }
-    for byte in 0..=u8::MAX {
-        assert!(refused(&[original, &[byte]].concat()));
-        assert!(refused(&[&[byte], original].concat()));
+        for byte in 0..=u8::MAX {
+            assert!(refused(&[original, &[byte]].concat()));
+            assert!(refused(&[&[byte], original].concat()));
+        }
     }
 }
 
 // encryption#AC-4.3
 #[test]
 fn changed_truncated_or_extended_text_does_not_decrypt() {
-    let keyring = keyring(KEY_A, &[]);
-    let context = context("test", None);
-    // The three possible lengths of the last block.
-    for plaintext in ["", "a", "ab"] {
-        let original = keyring.encrypt(plaintext, &context).unwrap().to_text();
-        let refused = |text: &str| {
-            Ciphertext::from_text(text)
-                .and_then(|ciphertext| keyring.decrypt(&ciphertext, &context))
-                .is_err()
-        };
-        assert!(!refused(&original));
+    for algorithm in ALGORITHMS {
+        let keyring = keyring_with(algorithm, KEY_A, &[]);
+        let context = context("test", None);
+        // The three possible lengths of the last block.
+        for plaintext in ["", "a", "ab"] {
+            let original = keyring.encrypt(plaintext, &context).unwrap().to_text();
+            let refused = |text: &str| {
+                Ciphertext::from_text(text)
+                    .and_then(|ciphertext| keyring.decrypt(&ciphertext, &context))
+                    .is_err()
+            };
+            assert!(!refused(&original));
 
-        for (position, current) in original.char_indices() {
-            for character in (0..=0x7f).map(char::from).filter(|c| *c != current) {
-                let mut text = original.clone();
-                text.replace_range(position..=position, &character.to_string());
-                assert!(refused(&text), "character {position} set to {character:?}");
+            for (position, current) in original.char_indices() {
+                for character in (0..=0x7f).map(char::from).filter(|c| *c != current) {
+                    let mut text = original.clone();
+                    text.replace_range(position..=position, &character.to_string());
+                    assert!(refused(&text), "character {position} set to {character:?}");
+                }
+                assert!(refused(&original[..position]), "truncated to {position}");
             }
-            assert!(refused(&original[..position]), "truncated to {position}");
-        }
-        for character in (0..=0x7f).map(char::from) {
-            assert!(refused(&format!("{original}{character}")));
-            assert!(refused(&format!("{character}{original}")));
+            for character in (0..=0x7f).map(char::from) {
+                assert!(refused(&format!("{original}{character}")));
+                assert!(refused(&format!("{character}{original}")));
+            }
         }
     }
 }
 
 #[track_caller]
 fn assert_context_refused(encrypted_for: &Context, decrypted_for: &Context) {
-    let keyring = keyring(KEY_A, &[]);
-    let error = keyring
-        .encrypt(SECRET, encrypted_for)
-        .map(|ciphertext| keyring.decrypt(&ciphertext, decrypted_for).err());
-    assert_eq!(error, Ok(Some(DecryptError::Authentication)));
+    for algorithm in ALGORITHMS {
+        let keyring = keyring_with(algorithm, KEY_A, &[]);
+        let error = keyring
+            .encrypt(SECRET, encrypted_for)
+            .map(|ciphertext| keyring.decrypt(&ciphertext, decrypted_for).err());
+        assert_eq!(error, Ok(Some(DecryptError::Authentication)));
+    }
 }
 
 // encryption#AC-5.1
@@ -343,14 +396,21 @@ fn context_limits_are_inclusive() {
     );
 }
 
-/// Encrypts under key A, changes the binary form, then decrypts it.
-fn decrypt_changed(keyring: &Keyring, change: impl FnOnce(&mut Vec<u8>)) -> DecryptError {
+/// Encrypts under key A, changes the binary form, then decrypts it. Checks that the
+/// error is the same with every algorithm.
+fn decrypt_changed(keyring: &Keyring, change: impl Fn(&mut Vec<u8>)) -> DecryptError {
     let context = context("test", None);
-    let ciphertext = common::keyring(KEY_A, &[]).encrypt("", &context).unwrap();
-    let mut bytes = ciphertext.as_bytes().to_vec();
-    change(&mut bytes);
-    let ciphertext = Ciphertext::from_bytes(&bytes).unwrap();
-    keyring.decrypt(&ciphertext, &context).unwrap_err()
+    let [first, second] = ALGORITHMS.map(|algorithm| {
+        let ciphertext = keyring_with(algorithm, KEY_A, &[])
+            .encrypt("", &context)
+            .unwrap();
+        let mut bytes = ciphertext.as_bytes().to_vec();
+        change(&mut bytes);
+        let ciphertext = Ciphertext::from_bytes(&bytes).unwrap();
+        keyring.decrypt(&ciphertext, &context).unwrap_err()
+    });
+    assert_eq!(first, second);
+    first
 }
 
 // encryption#AC-6.1
@@ -404,26 +464,30 @@ fn a_length_too_short_is_malformed_even_with_an_unknown_key() {
 // encryption#AC-6.7
 #[test]
 fn bytes_that_are_not_text_are_not_returned_as_a_string() {
-    let keyring = keyring(KEY_A, &[]);
-    let context = context("test", None);
-    let ciphertext = keyring.encrypt(b"visible \xff", &context).unwrap();
-    let error = keyring.decrypt_string(&ciphertext, &context).unwrap_err();
-    assert_eq!(error, DecryptError::InvalidText);
-    assert_eq!(format!("{error:?}"), "InvalidText");
-    assert_eq!(error.to_string(), "the plaintext is not valid text");
-    assert!(error.source().is_none());
+    for algorithm in ALGORITHMS {
+        let keyring = keyring_with(algorithm, KEY_A, &[]);
+        let context = context("test", None);
+        let ciphertext = keyring.encrypt(b"visible \xff", &context).unwrap();
+        let error = keyring.decrypt_string(&ciphertext, &context).unwrap_err();
+        assert_eq!(error, DecryptError::InvalidText);
+        assert_eq!(format!("{error:?}"), "InvalidText");
+        assert_eq!(error.to_string(), "the plaintext is not valid text");
+        assert!(error.source().is_none());
+    }
 }
 
 // keyring#AC-7.1 and keyring#AC-7.2
 #[test]
 fn the_header_is_readable_without_a_key() {
-    let ciphertext = keyring(KEY_A, &[KEY_B])
-        .encrypt(SECRET, &context("test", None))
-        .unwrap();
-    let read = Ciphertext::from_text(&ciphertext.to_text()).unwrap();
-    assert_eq!(read.version(), 1);
-    assert_eq!(read.algorithm(), Ok(Algorithm::XChaCha20Poly1305));
-    assert_eq!(read.key_id(), Ok(key(KEY_A).id()));
+    for algorithm in ALGORITHMS {
+        let ciphertext = keyring_with(algorithm, KEY_A, &[KEY_B])
+            .encrypt(SECRET, &context("test", None))
+            .unwrap();
+        let read = Ciphertext::from_text(&ciphertext.to_text()).unwrap();
+        assert_eq!(read.version(), 1);
+        assert_eq!(read.algorithm(), Ok(algorithm));
+        assert_eq!(read.key_id(), Ok(key(KEY_A).id()));
+    }
 }
 
 // keyring#FR-7
@@ -489,42 +553,48 @@ fn reencryption_moves_a_ciphertext_to_the_current_key() {
 // encryption#AC-10.2
 #[test]
 fn reencryption_under_the_same_key_gives_a_new_ciphertext() {
-    let keyring = keyring(KEY_A, &[]);
-    let context = context("test", None);
-    let old = keyring.encrypt(SECRET, &context).unwrap();
-    let renewed = keyring.reencrypt(&old, &context).unwrap();
-    assert_ne!(renewed, old);
-    let secret = keyring.decrypt(&renewed, &context).unwrap();
-    assert_eq!(secret.expose(), SECRET.as_bytes());
+    for algorithm in ALGORITHMS {
+        let keyring = keyring_with(algorithm, KEY_A, &[]);
+        let context = context("test", None);
+        let old = keyring.encrypt(SECRET, &context).unwrap();
+        let renewed = keyring.reencrypt(&old, &context).unwrap();
+        assert_ne!(renewed, old);
+        let secret = keyring.decrypt(&renewed, &context).unwrap();
+        assert_eq!(secret.expose(), SECRET.as_bytes());
+    }
 }
 
 // encryption#FR-3 and encryption#AC-10.2
 #[test]
 fn every_byte_of_a_reencryption_nonce_is_random() {
-    let keyring = keyring(KEY_A, &[]);
-    let context = context("test", None);
-    let old = keyring.encrypt(SECRET, &context).unwrap();
-    let nonces: Vec<_> = (0..SAMPLES)
-        .map(|_| nonce(&keyring.reencrypt(&old, &context).unwrap()))
-        .collect();
-    assert_random(&nonces, 24);
+    for algorithm in ALGORITHMS {
+        let keyring = keyring_with(algorithm, KEY_A, &[]);
+        let context = context("test", None);
+        let old = keyring.encrypt(SECRET, &context).unwrap();
+        let nonces: Vec<_> = (0..SAMPLES)
+            .map(|_| nonce(&keyring.reencrypt(&old, &context).unwrap()))
+            .collect();
+        assert_random(&nonces, 24);
+    }
 }
 
 // encryption#AC-10.3
 #[test]
 fn reencryption_refuses_altered_data_and_another_context() {
-    let keyring = keyring(KEY_A, &[]);
-    let usage = context("test", None);
-    let ciphertext = keyring.encrypt(SECRET, &usage).unwrap();
-    let mut altered = ciphertext.as_bytes().to_vec();
-    altered[42] ^= 1;
-    let altered = Ciphertext::from_bytes(&altered).unwrap();
+    for algorithm in ALGORITHMS {
+        let keyring = keyring_with(algorithm, KEY_A, &[]);
+        let usage = context("test", None);
+        let ciphertext = keyring.encrypt(SECRET, &usage).unwrap();
+        let mut altered = ciphertext.as_bytes().to_vec();
+        altered[42] ^= 1;
+        let altered = Ciphertext::from_bytes(&altered).unwrap();
 
-    for (ciphertext, context) in [(&altered, usage), (&ciphertext, context("other", None))] {
-        assert_eq!(
-            keyring.reencrypt(ciphertext, &context).unwrap_err(),
-            ReencryptError::Decrypt(DecryptError::Authentication)
-        );
+        for (ciphertext, context) in [(&altered, usage), (&ciphertext, context("other", None))] {
+            assert_eq!(
+                keyring.reencrypt(ciphertext, &context).unwrap_err(),
+                ReencryptError::Decrypt(DecryptError::Authentication)
+            );
+        }
     }
 }
 
@@ -544,14 +614,35 @@ fn reencryption_reports_an_unknown_key_with_its_id() {
 // encryption#FR-10: invalid text is not an error of re-encryption.
 #[test]
 fn reencryption_accepts_bytes_that_are_not_text() {
-    let keyring = keyring(KEY_A, &[]);
+    for algorithm in ALGORITHMS {
+        let keyring = keyring_with(algorithm, KEY_A, &[]);
+        let context = context("test", None);
+        let ciphertext = keyring.encrypt(&[0xff], &context).unwrap();
+        let renewed = keyring.reencrypt(&ciphertext, &context).unwrap();
+        assert_eq!(
+            keyring.decrypt(&renewed, &context).unwrap().expose(),
+            [0xff]
+        );
+    }
+}
+
+// encryption#AC-10.5
+#[test]
+fn reencryption_uses_the_algorithm_of_the_keyring() {
     let context = context("test", None);
-    let ciphertext = keyring.encrypt(&[0xff], &context).unwrap();
-    let renewed = keyring.reencrypt(&ciphertext, &context).unwrap();
-    assert_eq!(
-        keyring.decrypt(&renewed, &context).unwrap().expose(),
-        [0xff]
-    );
+    let [xchacha, xaes] = ALGORITHMS;
+    for (old, new) in [(xchacha, xaes), (xaes, xchacha)] {
+        let ciphertext = keyring_with(old, KEY_A, &[])
+            .encrypt(SECRET, &context)
+            .unwrap();
+        assert_eq!(ciphertext.algorithm(), Ok(old));
+
+        let keyring = keyring_with(new, KEY_A, &[]);
+        let renewed = keyring.reencrypt(&ciphertext, &context).unwrap();
+        assert_eq!(renewed.algorithm(), Ok(new));
+        let secret = keyring.decrypt(&renewed, &context).unwrap();
+        assert_eq!(secret.expose(), SECRET.as_bytes());
+    }
 }
 
 // encryption#AC-11.1
@@ -567,12 +658,18 @@ fn the_default_algorithm_is_xchacha20_poly1305() {
 // encryption#AC-11.2
 #[test]
 fn the_chosen_algorithm_is_used() {
-    let keyring = Keyring::builder(key(KEY_A))
-        .algorithm(Algorithm::XChaCha20Poly1305)
-        .build()
-        .unwrap();
-    let ciphertext = keyring.encrypt(SECRET, &context("test", None)).unwrap();
-    assert_eq!(ciphertext.algorithm(), Ok(Algorithm::XChaCha20Poly1305));
+    for (algorithm, identifier) in [
+        (Algorithm::XChaCha20Poly1305, 0x01),
+        (Algorithm::Xaes256Gcm, 0x02),
+    ] {
+        let keyring = Keyring::builder(key(KEY_A))
+            .algorithm(algorithm)
+            .build()
+            .unwrap();
+        let ciphertext = keyring.encrypt(SECRET, &context("test", None)).unwrap();
+        assert_eq!(ciphertext.algorithm(), Ok(algorithm));
+        assert_eq!(ciphertext.as_bytes()[1], identifier);
+    }
 }
 
 // keyring#NFR-9
@@ -596,14 +693,17 @@ fn a_keyring_is_shared_between_threads() {
 #[test]
 fn every_operation_works_on_a_small_stack() {
     let operations = || {
-        let key = Key::from_text(Key::generate().unwrap().to_text().expose()).unwrap();
-        let keyring = Keyring::builder(key).build().unwrap();
+        let text = Key::generate().unwrap().to_text();
         let context = context("test", None);
         let plaintext = "a".repeat(256 * 1024);
-        let ciphertext = keyring.encrypt(&plaintext, &context).unwrap();
-        let renewed = keyring.reencrypt(&ciphertext, &context).unwrap();
-        let secret = keyring.decrypt_string(&renewed, &context).unwrap();
-        assert!(secret.expose() == plaintext);
+        for algorithm in ALGORITHMS {
+            let keyring = keyring_with(algorithm, text.expose(), &[]);
+            let ciphertext = keyring.encrypt(&plaintext, &context).unwrap();
+            let renewed = keyring.reencrypt(&ciphertext, &context).unwrap();
+            let secret = keyring.decrypt_string(&renewed, &context).unwrap();
+            assert!(secret.expose() == plaintext);
+        }
+        let keyring = keyring(text.expose(), &[]);
         let usage = usage("test");
         let stored = keyring.fingerprint(&plaintext, &usage);
         assert!(keyring.fingerprints(&plaintext, &usage).contains(&stored));

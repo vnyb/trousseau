@@ -136,8 +136,9 @@ impl Error for FingerprintError {}
 #[non_exhaustive]
 pub enum EncryptError {
     /// The plaintext is longer than the algorithm can safely encrypt in one
-    /// message, about 256 GiB for XChaCha20-Poly1305. Or, on a 32-bit
-    /// target, the ciphertext would be 1 GiB or more.
+    /// message: about 256 GiB for XChaCha20-Poly1305, and 64 GiB for
+    /// XAES-256-GCM. Or, on a 32-bit target, the ciphertext would be 1 GiB or
+    /// more.
     PlaintextTooLong,
     /// The operating system's random source failed.
     RandomSource,

@@ -55,6 +55,44 @@ jobs:
           tool: cargo-deny@0.22.2
       - run: cargo deny --locked check
 
+  # Applications ignore Cargo.lock, so they can use later dependencies. Later
+  # versions of `aes` have other code for recent processors (encryption#D-5).
+  latest-dependencies:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      # Without it, Cargo keeps the versions that support the minimum Rust version.
+      CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS: allow
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Rust
+        run: |
+          rustup toolchain install stable --profile minimal --no-self-update
+          rustup default stable
+      - run: cargo update
+      - name: Check that aes is later than 0.9.2
+        run: |
+          version="$(cargo pkgid aes | sed 's/.*[#@]//')"
+          echo "aes $version"
+          test "$version" != 0.9.2
+          test "$(printf '%s\n' 0.9.2 "$version" | sort --version-sort | tail -n 1)" = "$version"
+      # aes chooses its code from the processor, and runners differ.
+      - name: Report whether the processor has VAES and AVX-512
+        run: |
+          for flag in vaes avx512f; do
+            if grep --quiet --word-regexp "$flag" /proc/cpuinfo; then
+              echo "$flag: yes"
+            else
+              echo "$flag: no"
+              echo "::warning::This processor does not have $flag, so the code of aes that needs it is not tested."
+            fi
+          done
+      # The vectors are in the unit tests too, for encryption and the subkeys.
+      - run: cargo test --locked --all-features --lib --test vectors --test c2sp --test stack
+      - run: cargo test --locked --all-features --release --lib --test vectors --test c2sp --test stack
+
   platforms:
     name: platforms (${{ matrix.name }})
     runs-on: ${{ matrix.runner }}

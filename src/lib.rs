@@ -105,6 +105,7 @@
 //! build configuration of `getrandom` (`--cfg getrandom_backend`), which the
 //! library cannot prevent.
 
+mod aead;
 mod algorithm;
 mod ciphertext;
 mod context;
@@ -114,7 +115,6 @@ mod key;
 mod keyring;
 mod random;
 mod secret;
-mod xchacha;
 
 pub use algorithm::{Algorithm, FingerprintAlgorithm};
 pub use ciphertext::Ciphertext;

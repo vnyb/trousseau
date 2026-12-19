@@ -2,11 +2,11 @@ use std::collections::BTreeMap;
 use std::collections::btree_map::Entry;
 use std::{fmt, iter};
 
+use crate::aead::{self, Body};
 use crate::ciphertext::header;
 use crate::fingerprint;
 use crate::key::Subkey;
 use crate::random::{self, RandomSourceFailed};
-use crate::xchacha;
 use crate::{
     Algorithm, Ciphertext, Context, DecryptError, EncryptError, Fingerprint, FingerprintAlgorithm,
     FingerprintUsage, Key, KeyId, KeyringError, ReencryptError, SecretBytes, SecretString,
@@ -34,10 +34,15 @@ impl KeyringBuilder {
     }
 
     /// Chooses the algorithm used to encrypt. Without this call, it is the default
-    /// one, XChaCha20-Poly1305.
+    /// one, XChaCha20-Poly1305. Keep it unless you have to use AES.
+    ///
+    /// Choosing [`Algorithm::Xaes256Gcm`] does not provide FIPS 140 validation:
+    /// this library is not a validated module.
     ///
     /// Choose a new algorithm only once every running instance can decrypt it.
-    /// Decryption always uses the algorithm that the ciphertext states.
+    ///
+    /// This choice does not restrict decryption, which always uses the algorithm that
+    /// the ciphertext states: see [`Keyring::decrypt`].
     pub fn algorithm(mut self, algorithm: Algorithm) -> Self {
         self.algorithm = algorithm;
         self
@@ -88,6 +93,7 @@ impl KeyringBuilder {
 /// What is kept of a key: its subkey for each algorithm.
 struct Subkeys {
     xchacha20_poly1305: Subkey,
+    xaes_256_gcm: Subkey,
     hmac_sha_256: Subkey,
 }
 
@@ -95,7 +101,15 @@ impl Subkeys {
     fn derive(key: &Key) -> Self {
         Self {
             xchacha20_poly1305: key.subkey(Algorithm::XChaCha20Poly1305),
+            xaes_256_gcm: key.subkey(Algorithm::Xaes256Gcm),
             hmac_sha_256: key.fingerprint_subkey(FingerprintAlgorithm::HmacSha256),
+        }
+    }
+
+    fn for_encryption(&self, algorithm: Algorithm) -> &Subkey {
+        match algorithm {
+            Algorithm::XChaCha20Poly1305 => &self.xchacha20_poly1305,
+            Algorithm::Xaes256Gcm => &self.xaes_256_gcm,
         }
     }
 }
@@ -185,8 +199,9 @@ impl Keyring {
     /// # Errors
     ///
     /// - [`EncryptError::PlaintextTooLong`] if the plaintext is longer than the
-    ///   algorithm can safely encrypt, about 256 GiB for XChaCha20-Poly1305. On a
-    ///   32-bit target, also if the ciphertext would be 1 GiB or more.
+    ///   algorithm can safely encrypt: about 256 GiB for XChaCha20-Poly1305, and
+    ///   64 GiB for XAES-256-GCM. On a 32-bit target, also if the ciphertext would be
+    ///   1 GiB or more.
     /// - [`EncryptError::RandomSource`] if the random source fails.
     pub fn encrypt(
         &self,
@@ -203,12 +218,15 @@ impl Keyring {
         fill_nonce: impl FnOnce(&mut [u8]) -> Result<(), RandomSourceFailed>,
     ) -> Result<Ciphertext, EncryptError> {
         let header = header(self.algorithm, self.current_id);
-        let bytes = match self.algorithm {
-            Algorithm::XChaCha20Poly1305 => {
-                let subkey = &self.current.xchacha20_poly1305;
-                xchacha::encrypt(subkey, &header, context, plaintext, fill_nonce)?
-            }
-        };
+        let subkey = self.current.for_encryption(self.algorithm);
+        let bytes = aead::encrypt(
+            self.algorithm,
+            subkey,
+            &header,
+            context,
+            plaintext,
+            fill_nonce,
+        )?;
         Ok(Ciphertext::from_encryption(self.algorithm, bytes))
     }
 
@@ -234,6 +252,13 @@ impl Keyring {
     /// # }
     /// ```
     ///
+    /// # Accepting only some algorithms
+    ///
+    /// A keyring decrypts every supported [`Algorithm`], whichever one it uses to
+    /// encrypt, and this cannot be restricted. The ciphertext states its algorithm, so
+    /// an attacker who can write to the storage can choose it. If you accept only some
+    /// algorithms, read [`Ciphertext::algorithm`] before you decrypt or re-encrypt.
+    ///
     /// # Errors
     ///
     /// Any [`DecryptError`] except [`DecryptError::InvalidText`].
@@ -248,14 +273,11 @@ impl Keyring {
         context: &Context,
     ) -> Result<SecretBytes, DecryptError> {
         // The order of these steps decides which error is reported.
-        match ciphertext.algorithm()? {
-            Algorithm::XChaCha20Poly1305 => {
-                let (header, body) = ciphertext.split_header()?;
-                let body = xchacha::Body::parse(body)?;
-                let subkeys = self.subkeys(ciphertext.key_id()?)?;
-                body.decrypt(&subkeys.xchacha20_poly1305, header, context)
-            }
-        }
+        let algorithm = ciphertext.algorithm()?;
+        let (header, body) = ciphertext.split_header()?;
+        let body = Body::parse(algorithm, body)?;
+        let subkeys = self.subkeys(ciphertext.key_id()?)?;
+        body.decrypt(subkeys.for_encryption(algorithm), header, context)
     }
 
     /// Decrypts a ciphertext like [`decrypt`](Self::decrypt), and returns the
@@ -290,9 +312,12 @@ impl Keyring {
     }
 
     /// Turns a ciphertext into a new one of the same plaintext, under the current
-    /// key and the same context.
+    /// key and the same context, with the algorithm of the keyring.
     ///
     /// The result is new even if the ciphertext already uses the current key.
+    ///
+    /// The ciphertext can use any supported algorithm. If you accept only some of
+    /// them, read [`Ciphertext::algorithm`] first, as for [`decrypt`](Self::decrypt).
     ///
     /// # Replace only what has not changed
     ///
@@ -328,7 +353,9 @@ impl Keyring {
     /// - [`ReencryptError::Decrypt`] with the errors of
     ///   [`decrypt`](Self::decrypt), and the same advice on retries.
     /// - [`ReencryptError::Encrypt`] with the errors of
-    ///   [`encrypt`](Self::encrypt), which has a lower limit on 32-bit targets.
+    ///   [`encrypt`](Self::encrypt). A plaintext encrypted with another algorithm, or
+    ///   on a 64-bit target, can be too long for the algorithm of the keyring, or for
+    ///   a 32-bit target.
     pub fn reencrypt(
         &self,
         ciphertext: &Ciphertext,
@@ -552,8 +579,9 @@ mod tests {
 
     const KEY_A: &str = "trousseau_key_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8";
 
-    fn keyring(key: &str) -> Keyring {
+    fn keyring(key: &str, algorithm: Algorithm) -> Keyring {
         Keyring::builder(Key::from_text(key).unwrap())
+            .algorithm(algorithm)
             .build()
             .unwrap()
     }
@@ -569,21 +597,26 @@ mod tests {
     #[test]
     fn encrypting_reports_a_failing_random_source() {
         let context = Context::for_usage("test").unwrap();
-        let result = keyring(KEY_A).encrypt_with(b"text", &context, |_| Err(RandomSourceFailed));
-        assert_eq!(result.unwrap_err(), EncryptError::RandomSource);
+        for algorithm in Algorithm::ALL {
+            let keyring = keyring(KEY_A, algorithm);
+            let result = keyring.encrypt_with(b"text", &context, |_| Err(RandomSourceFailed));
+            assert_eq!(result.unwrap_err(), EncryptError::RandomSource);
+        }
     }
 
     // encryption#AC-3.3
     #[test]
     fn reencrypting_reports_a_failing_random_source() {
-        let keyring = keyring(KEY_A);
         let context = Context::for_usage("test").unwrap();
-        let ciphertext = keyring.encrypt("text", &context).unwrap();
-        let result = keyring.reencrypt_with(&ciphertext, &context, |_| Err(RandomSourceFailed));
-        assert_eq!(
-            result.unwrap_err(),
-            ReencryptError::Encrypt(EncryptError::RandomSource)
-        );
+        for algorithm in Algorithm::ALL {
+            let keyring = keyring(KEY_A, algorithm);
+            let ciphertext = keyring.encrypt("text", &context).unwrap();
+            let result = keyring.reencrypt_with(&ciphertext, &context, |_| Err(RandomSourceFailed));
+            assert_eq!(
+                result.unwrap_err(),
+                ReencryptError::Encrypt(EncryptError::RandomSource)
+            );
+        }
     }
 
     // encryption#FR-3 and encryption#FR-9: with the nonce of a vector, encryption
@@ -597,7 +630,7 @@ mod tests {
             key["text"].as_str().unwrap()
         };
         let valid = vectors["valid"].as_array().unwrap();
-        assert!(!valid.is_empty());
+        let mut tested = Vec::new();
         for vector in valid {
             let usage = vector["usage"].as_str().unwrap();
             let context = match vector["record"].as_str() {
@@ -607,8 +640,11 @@ mod tests {
             .unwrap();
             let plaintext = unhex(vector["plaintext"].as_str().unwrap());
             let nonce = unhex(vector["nonce"].as_str().unwrap());
+            let expected = unhex(vector["bytes"].as_str().unwrap());
+            let algorithm = Algorithm::from_id(expected[1]).unwrap();
+            tested.push(algorithm);
 
-            let ciphertext = keyring(key_text(&vector["key"]))
+            let ciphertext = keyring(key_text(&vector["key"]), algorithm)
                 .encrypt_with(&plaintext, &context, |bytes| {
                     bytes.copy_from_slice(&nonce);
                     Ok(())
@@ -616,7 +652,6 @@ mod tests {
                 .unwrap();
 
             let id = &vector["id"];
-            let expected = unhex(vector["bytes"].as_str().unwrap());
             assert_eq!(ciphertext.as_bytes(), expected, "{id}");
             assert_eq!(
                 ciphertext.to_text(),
@@ -624,5 +659,6 @@ mod tests {
                 "{id}"
             );
         }
+        assert!(Algorithm::ALL.iter().all(|item| tested.contains(item)));
     }
 }

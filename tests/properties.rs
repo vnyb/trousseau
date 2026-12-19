@@ -1,23 +1,28 @@
 //! Property tests: round trips, and parsers on arbitrary input.
 
+mod algorithms;
 mod common;
 
+use algorithms::{ALGORITHMS, keyring_with};
 use common::{KEY_A, KEY_B, context, keyring, usage};
 use proptest::collection::vec;
 use proptest::prelude::*;
+use proptest::sample::select;
 use trousseau::{
-    Ciphertext, Context, DecryptError, Fingerprint, FingerprintError, FingerprintUsage, Key,
+    Algorithm, Ciphertext, Context, DecryptError, Fingerprint, FingerprintError, FingerprintUsage,
+    Key,
 };
 
 proptest! {
     // encryption#AC-4.1 and encryption#AC-8.1
     #[test]
     fn any_plaintext_round_trips(
+        algorithm in any_algorithm(),
         plaintext in vec(any::<u8>(), 0..300),
         usage in vec(any::<u8>(), 1..=255),
         record in proptest::option::of(vec(any::<u8>(), 1..=1024)),
     ) {
-        let keyring = keyring(KEY_A, &[]);
+        let keyring = keyring_with(algorithm, KEY_A, &[]);
         let context = match record {
             Some(record) => Context::for_record(usage, record),
             None => Context::for_usage(usage),
@@ -32,20 +37,27 @@ proptest! {
 
     // encryption#AC-4.1
     #[test]
-    fn any_string_round_trips(plaintext in any::<String>()) {
-        let keyring = keyring(KEY_A, &[]);
+    fn any_string_round_trips(
+        algorithm in any_algorithm(),
+        plaintext in any::<String>(),
+    ) {
+        let keyring = keyring_with(algorithm, KEY_A, &[]);
         let context = context("test", None);
         let ciphertext = keyring.encrypt(&plaintext, &context).unwrap();
         let secret = keyring.decrypt_string(&ciphertext, &context).unwrap();
         prop_assert_eq!(secret.expose(), plaintext);
     }
 
-    // encryption#AC-10.1
+    // encryption#AC-10.1 and encryption#AC-10.5
     #[test]
-    fn any_plaintext_survives_reencryption(plaintext in vec(any::<u8>(), 0..300)) {
+    fn any_plaintext_survives_reencryption(
+        (from, to) in (any_algorithm(), any_algorithm()),
+        plaintext in vec(any::<u8>(), 0..300),
+    ) {
         let context = context("test", None);
-        let old = keyring(KEY_A, &[]).encrypt(&plaintext, &context).unwrap();
-        let renewed = keyring(KEY_B, &[KEY_A]).reencrypt(&old, &context).unwrap();
+        let old = keyring_with(from, KEY_A, &[]).encrypt(&plaintext, &context).unwrap();
+        let renewed = keyring_with(to, KEY_B, &[KEY_A]).reencrypt(&old, &context).unwrap();
+        prop_assert_eq!(renewed.algorithm(), Ok(to));
         let secret = keyring(KEY_B, &[]).decrypt(&renewed, &context).unwrap();
         prop_assert_eq!(secret.expose(), plaintext);
     }
@@ -53,6 +65,7 @@ proptest! {
     // encryption#FR-5: contexts that differ are never equal.
     #[test]
     fn different_contexts_are_never_equal(
+        algorithm in any_algorithm(),
         one in (vec(0..2u8, 1..4), proptest::option::of(vec(0..2u8, 1..4))),
         two in (vec(0..2u8, 1..4), proptest::option::of(vec(0..2u8, 1..4))),
     ) {
@@ -61,7 +74,7 @@ proptest! {
             None => Context::for_usage(usage),
         }
         .unwrap();
-        let keyring = keyring(KEY_A, &[]);
+        let keyring = keyring_with(algorithm, KEY_A, &[]);
         let ciphertext = keyring.encrypt("text", &build(&one)).unwrap();
         let result = keyring.decrypt(&ciphertext, &build(&two));
         if one == two {
@@ -74,7 +87,13 @@ proptest! {
     // crate-baseline#NFR-5
     #[test]
     fn arbitrary_bytes_never_decrypt_nor_panic(
-        start in prop_oneof![Just(vec![]), Just(vec![1]), Just(vec![1, 1]), Just(header_a())],
+        start in prop_oneof![
+            Just(vec![]),
+            Just(vec![1]),
+            Just(vec![1, 1]),
+            Just(vec![1, 2]),
+            any_algorithm().prop_map(header_a),
+        ],
         rest in vec(any::<u8>(), 0..100),
     ) {
         let bytes = [start, rest].concat();
@@ -204,9 +223,13 @@ proptest! {
     }
 }
 
+fn any_algorithm() -> impl Strategy<Value = Algorithm> {
+    select(ALGORITHMS.as_slice())
+}
+
 /// The header of a ciphertext made under key A.
-fn header_a() -> Vec<u8> {
-    let ciphertext = keyring(KEY_A, &[])
+fn header_a(algorithm: Algorithm) -> Vec<u8> {
+    let ciphertext = keyring_with(algorithm, KEY_A, &[])
         .encrypt("", &context("test", None))
         .unwrap();
     ciphertext.as_bytes().iter().copied().take(18).collect()

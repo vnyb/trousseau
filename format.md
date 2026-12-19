@@ -23,10 +23,10 @@ MUST, MUST NOT and MAY are to be interpreted as described in RFC 2119 and RFC
 
 ## Binary form
 
-| Offset | Length | Field | Version 1 with XChaCha20-Poly1305 |
+| Offset | Length | Field | Version 1 |
 |---|---|---|---|
 | 0 | 1 | Format version | `0x01` |
-| 1 | 1 | Algorithm identifier | `0x01` |
+| 1 | 1 | Algorithm identifier | See [identifiers](#identifiers) |
 | 2 | 16 | Key ID | See [key ID](#key-id) |
 | 18 | 24 | Nonce | Random bytes |
 | 42 | n | Encrypted content | As long as the plaintext |
@@ -34,7 +34,8 @@ MUST, MUST NOT and MAY are to be interpreted as described in RFC 2119 and RFC
 
 The first three fields are the header. Every version keeps the format version at
 offset 0, on one byte. In version 1, the header is the same for every algorithm.
-What follows it depends on the algorithm.
+What follows it depends on the algorithm. The two algorithms described here have
+the same layout.
 
 A ciphertext is 58 bytes longer than its plaintext. There is no length field:
 the encrypted content is what lies between the nonce and the tag.
@@ -63,6 +64,7 @@ A reader MUST refuse as malformed:
 |---|---|---|
 | `0x00` | Never assigned | None |
 | `0x01` | XChaCha20-Poly1305 | `"trousseau/subkey/xchacha20-poly1305"` |
+| `0x02` | XAES-256-GCM | `"trousseau/subkey/xaes-256-gcm"` |
 | `0xff` | Never assigned | None |
 
 Fingerprints have separate series. The same value in two series has two
@@ -150,6 +152,21 @@ header || usage length || usage || record length || record identifier
 The encoding is unambiguous: every variable part follows its length, and 0 can
 only mean an absent record identifier, because an empty one is refused.
 
+## Nonces and lengths
+
+The nonce MUST be 24 bytes from the operating system's random source, new for
+each encryption (encryption#FR-3).
+
+| Algorithm | Longest plaintext | Longest ciphertext |
+|---|---|---|
+| XChaCha20-Poly1305 | 274,877,906,816 | 274,877,906,874 |
+| XAES-256-GCM | 68,719,476,704 | 68,719,476,762 |
+
+An implementation MAY refuse shorter data that its platform cannot hold, such as
+1 GiB on a 32-bit system. The error is then a plaintext that is too long, or
+malformed data for a ciphertext, whatever its version. Such a ciphertext can
+still be valid on another platform.
+
 ## XChaCha20-Poly1305
 
 Algorithm `0x01` is AEAD_XChaCha20_Poly1305, as described in
@@ -163,15 +180,8 @@ here. From a 32-byte subkey and a 24-byte nonce:
 3. Apply AEAD_CHACHA20_POLY1305 (RFC 8439, section 2.8) with that key, that
    nonce, the authenticated data and the plaintext.
 
-The nonce MUST be 24 bytes from the operating system's random source, new for
-each encryption (encryption#FR-3).
-
-A plaintext can be at most 274,877,906,816 bytes long. This is 64 bytes less
-than RFC 8439 allows, because some libraries cannot reach its last block. An
-implementation MAY refuse shorter data that its platform cannot hold, such as
-1 GiB on a 32-bit system. The error is then a plaintext that is too long, or
-malformed data for a ciphertext, whatever its version. Such a ciphertext can
-still be valid on another platform.
+The longest plaintext is 64 bytes shorter than RFC 8439 allows, because some
+libraries cannot reach its last block.
 
 HChaCha20 runs the 20 rounds of the ChaCha20 block function (RFC 8439, section
 2.3) on a state of 16 little-endian 32-bit words:
@@ -183,6 +193,22 @@ HChaCha20 runs the 20 rounds of the ChaCha20 block function (RFC 8439, section
 
 Unlike in ChaCha20, the initial state is not added at the end. The output is
 words 0 to 3, then words 12 to 15, in little-endian.
+
+## XAES-256-GCM
+
+Algorithm `0x02` is [XAES-256-GCM](https://c2sp.org/XAES-256-GCM), as specified
+by C2SP. The construction is restated here. From a 32-byte subkey and a 24-byte
+nonce:
+
+1. Build two blocks of 16 bytes, where `0x58` is the letter `X`:
+   - M1 is `0x00 0x01 0x58 0x00`, then the first 12 bytes of the nonce;
+   - M2 is `0x00 0x02 0x58 0x00`, then the same 12 bytes.
+2. Compute a 32-byte key: the AES-256-CMAC (NIST SP 800-38B) of M1 under the
+   subkey, then that of M2.
+3. Apply AES-256-GCM (NIST SP 800-38D) with that key, the last 12 bytes of the
+   nonce, the authenticated data and the plaintext. The tag is 16 bytes long.
+
+The longest plaintext is the longest that NIST SP 800-38D allows.
 
 ## Encrypting
 
@@ -209,8 +235,8 @@ encryption#FR-6.
 2. If there are fewer than 2 bytes: malformed data.
 3. If the format version is not supported: unsupported format version.
 4. If the algorithm identifier is not supported: unsupported algorithm.
-5. If there are fewer than 58 bytes, or more than 274,877,906,874: malformed
-   data.
+5. If there are fewer than 58 bytes, or more than the longest
+   [ciphertext](#nonces-and-lengths) of the algorithm: malformed data.
 6. If no key of the keyring has the key ID: unknown key.
 7. Decrypt with the subkey of that key for that algorithm. If the tag is wrong:
    failed authentication. No plaintext is returned.
@@ -218,8 +244,8 @@ encryption#FR-6.
    Otherwise the string is the plaintext unchanged, even if it starts with a byte
    order mark.
 
-The limits of step 5 are those of XChaCha20-Poly1305. Another algorithm has its
-own.
+The limits of step 5 are those of the two algorithms described here. Another
+algorithm has its own.
 
 ## Reading without a key
 
@@ -271,12 +297,31 @@ ciphertext as text
   AQHuyAAw3rwppUnWhBwcqhbNWFlaW1xdXl9gYWJjZGVmZ2hpamtsbW5v8Kz2gS20DeGCVf6lBtzIXywtVV0wtCAFu_Eu509K2BUk
 ```
 
+The vector `xaes-record` has the same key, context, plaintext and nonce, with
+XAES-256-GCM:
+
+```text
+subkey             cfbf13040e97d81e4b5fa1248a5523d72015f8823ccd809da2cca43ec4eaf0dd
+derived key        c082d90080b81d4b91fa38298e3149ec8f65c2401b5ce16bdd6004685fae699c
+
+ciphertext
+  header           0102eec80030debc29a549d6841c1caa16cd
+  nonce            58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f
+  content          1f9481bb347536ae78544a5f12bbc5221f
+  tag              6a68faf5b21e255738e3928853a34a74
+
+ciphertext as text
+  AQLuyAAw3rwppUnWhBwcqhbNWFlaW1xdXl9gYWJjZGVmZ2hpamtsbW5vH5SBuzR1Nq54VEpfErvFIh9qaPr1sh4lVzjjkohTo0p0
+```
+
 ## Test vectors
 
 [`test-vectors/v1.json`](test-vectors/v1.json) holds the vectors of version 1.
 They were computed without any code of this library, by a separate Python
-implementation. Its derivations match the Python package `cryptography`, and its
-encryption matches both that package and libsodium.
+implementation. Its derivations match the Python package `cryptography`. For
+XChaCha20-Poly1305, its encryption matches both that package and libsodium. For
+XAES-256-GCM, it uses the AES-256-CMAC and AES-256-GCM of that package, and
+gives the results of the vectors of the C2SP specification.
 
 The existing values never change. New vectors can be added to the file, and the
 subkeys of a new algorithm to `keys`.
@@ -300,8 +345,12 @@ subkeys of a new algorithm to `keys`.
   requested as bytes or as a string.
 - `authenticated_data` is the wrong authenticated data used to make an `invalid`
   vector. A correct reader computes other data, and so refuses it.
-- `raw-key-used` was encrypted with the key itself in place of the subkey.
-  `context-boundary-moved` was encrypted for usage `ab` and record `c`.
+- `raw-key-used` and `xaes-raw-key-used` were encrypted with the key itself in
+  place of the subkey, and `xaes-subkey-of-xchacha20-used` with the subkey of
+  the other algorithm.
+- `xchacha20-stated-as-xaes` and `xaes-stated-as-xchacha20` are valid
+  ciphertexts whose algorithm identifier was changed to that of the other.
+- `context-boundary-moved` was encrypted for usage `ab` and record `c`.
 - `key_id` in an `invalid` vector is the one that the unknown key error states.
 
 The names in `error` stand for the errors of encryption#FR-6:
