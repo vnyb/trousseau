@@ -58,9 +58,12 @@ None.
   plaintexts, and values to fingerprint held by the library are erased from
   memory when no longer used, except copies it does not control.
 - NFR-5: No input causes a panic, whatever its content or length.
-- NFR-6: Authentication checks, key encoding, key decoding and the computation
-  of fingerprints take a time independent of the secret values, other than the
-  length of a value to fingerprint.
+- NFR-6: Encryption, decryption, authentication checks, the derivation of
+  subkeys and key IDs, key encoding, key decoding and the computation of
+  fingerprints take a time independent of the secret values, other than the
+  length of a plaintext or of a value to fingerprint. This assumes a processor
+  that multiplies in constant time. It does not cover checking that a decrypted
+  plaintext is valid text.
 
 ## 7. Quality requirements
 

@@ -15,6 +15,9 @@ and decrypt it or encrypt it again under the current key.
   application does both, one ciphertext at a time (see FR-10).
 - Streaming: a plaintext is held entirely in memory.
 - Expiry of ciphertexts.
+- FIPS 140 validation. Some algorithms are built only from NIST-approved
+  components, but the library is not a validated module, and choosing one of
+  them does not make an application compliant.
 
 ## 3. Terms
 
@@ -27,6 +30,13 @@ and decrypt it or encrypt it again under the current key.
 
 See the threat model in
 [`crate-baseline`](../crate-baseline/spec.md#4-threat-model).
+
+An attacker who can write to the storage can choose which supported algorithm a
+decryption uses, because the ciphertext states it. This does not help them while
+every supported algorithm is safe. If one became unsafe, they could use it
+against every application whose release still decrypts it, even one that never
+chose it. Re-encryption would then turn a forged ciphertext into a valid one
+under the algorithm of the keyring.
 
 ## 5. Functional requirements
 
@@ -42,9 +52,10 @@ random source. The caller can neither supply nor influence it.
 
 The library sets no plaintext size limit of its own. A plaintext longer than the
 algorithm can safely encrypt in one message (about 256 GiB for
-XChaCha20-Poly1305) is refused with its own error. The API documentation MUST
-say that the plaintext and the ciphertext are held entirely in memory, and tell
-the caller to limit the size of untrusted data before passing it.
+XChaCha20-Poly1305 and 64 GiB for XAES-256-GCM) is refused with its own error.
+The API documentation MUST say that the plaintext and the ciphertext are held
+entirely in memory, and tell the caller to limit the size of untrusted data
+before passing it.
 
 - AC-3.1: **Given** B as the current key and A as a secondary key,
   **when** data is encrypted, **then** a keyring holding only B decrypts it and
@@ -56,6 +67,10 @@ the caller to limit the size of untrusted data before passing it.
   Only the library's own tests can replace the random source.
 - AC-3.4: **Given** a plaintext of 16 MiB, **when** it is encrypted then
   decrypted, **then** the same plaintext is obtained.
+- AC-3.5: **Given** each supported algorithm and a 64-bit platform, **when** the
+  length of a plaintext is checked before encryption, **then** the longest one
+  that `format.md` allows for that algorithm is accepted, and one a byte longer
+  is refused as too long. Only the library's own tests can check this.
 
 ### FR-4: Decryption
 
@@ -64,6 +79,11 @@ return it as bytes or as a string. It MUST use the algorithm stated in the
 ciphertext, whatever the algorithm of the keyring. It MUST NOT return any
 plaintext before authentication succeeds.
 
+A keyring decrypts every supported algorithm, and the caller cannot restrict
+them. The API documentation MUST say so, and tell a caller who accepts only some
+algorithms to read the algorithm of a ciphertext before decrypting or
+re-encrypting it (`keyring#FR-7`).
+
 - AC-4.1: **Given** any plaintext, **when** it is encrypted then decrypted with
   the same keyring and context, **then** the same plaintext is obtained.
 - AC-4.2: **Given** A as the current key and B as a secondary key,
@@ -71,6 +91,13 @@ plaintext before authentication succeeds.
 - AC-4.3: **Given** a ciphertext, as bytes or as text, with any single byte
   changed, or truncated, or extended, **when** it is decrypted, **then** it
   fails and no plaintext is returned.
+- AC-4.4: **Given** two keyrings with the same key, one for each supported
+  algorithm, **when** each decrypts a ciphertext made by the other with the same
+  context, **then** the plaintext is obtained.
+- AC-4.5: **Given** a ciphertext made with XChaCha20-Poly1305 and altered to
+  state XAES-256-GCM, or the reverse, of a length that both allow, and a keyring
+  with the right key, **when** it is decrypted, **then** the error is failed
+  authentication.
 
 ### FR-5: Context
 
@@ -137,6 +164,10 @@ API documentation MUST say so, and tell the caller to limit retries.
 - AC-6.7: **Given** encrypted bytes that are not valid text, **when** they are
   decrypted as a string, **then** the error is invalid text, and neither its
   message nor its debug output contains the plaintext.
+- AC-6.8: **Given** each supported algorithm and a 64-bit platform, **when** the
+  length of a ciphertext is checked before decryption, **then** the longest one
+  that `format.md` allows for that algorithm is accepted, and one a byte longer
+  is malformed. Only the library's own tests can check this.
 
 ### FR-8: Ciphertext forms
 
@@ -214,14 +245,24 @@ read, or a newer secret could be lost.
   error is failed authentication and no ciphertext is returned.
 - AC-10.4: **Given** a keyring without the key of a ciphertext, **when** it is
   re-encrypted, **then** the error is an unknown key and states its key ID.
+- AC-10.5: **Given** a ciphertext made with one supported algorithm and a
+  keyring that uses another, **when** it is re-encrypted, **then** the result
+  states the algorithm of the keyring and decrypts to the same plaintext.
 
 ### FR-11: Algorithm choice
 
 The caller MUST be able to choose the algorithm when building a keyring, and
-only then. If the caller chooses none, the algorithm is XChaCha20-Poly1305. It
-is the only supported algorithm for now. The API documentation MUST tell the
-caller to choose a new algorithm only once every running instance can decrypt
-it.
+only then. The supported algorithms are:
+
+- XChaCha20-Poly1305, the default if the caller chooses none;
+- XAES-256-GCM, as specified by [C2SP](https://c2sp.org/XAES-256-GCM), for a
+  caller who has to use AES.
+
+The API documentation MUST tell the caller:
+
+- to keep the default unless they have to use AES;
+- that choosing XAES-256-GCM does not provide FIPS 140 validation;
+- to choose a new algorithm only once every running instance can decrypt it.
 
 A key MUST NOT be used directly by an algorithm. The library MUST derive from it
 a separate subkey for each algorithm, so that the same key can safely serve
@@ -248,7 +289,12 @@ for the key ID. A subkey is 256 bits long.
 ## 6. Security requirements
 
 - NFR-1: Every supported algorithm is authenticated, uses 256-bit keys, and is
-  published and implemented by a maintained, widely used library.
+  published. A maintained library implements it, and the primitives that it is
+  built from, such as AES and GCM, come from maintained, widely used libraries.
+  If the library that implements the algorithm is not itself widely used, its
+  code is reviewed in full, and the tests of this crate check it against the
+  vectors of the algorithm's specification. This crate implements neither the
+  algorithms nor their primitives.
 - NFR-2: With every supported algorithm, the number of encryptions under one key
   needs no tracking by the caller: after 2^64 encryptions, the probability of a
   repeated nonce is at most 2^-32.
@@ -261,5 +307,6 @@ for the key ID. A subkey is 256 bits long.
 
 ## 8. Open questions
 
-- [ ] Q-1: Undecided: whether a keyring can restrict the algorithms it decrypts.
-  This MUST be settled before a second algorithm is added.
+None.
+
+Retired: Q-1.
