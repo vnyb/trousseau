@@ -91,6 +91,10 @@
 //! the same context, nor against its deletion. It does not hide the length of the
 //! plaintext, the format version, the algorithm or the key ID.
 //!
+//! The time that the library takes can reveal the length of a context, of a
+//! fingerprint usage or of a value to fingerprint, but not their content. If the
+//! length of a record identifier is sensitive, use identifiers of a fixed length.
+//!
 //! Fingerprints reveal which values are equal, for the same usage, key and
 //! algorithm. They are not bound to their record.
 //!
