@@ -39,6 +39,9 @@ It does not protect against:
   made earlier stay readable with the old key;
 - the disclosure of the plaintext length, the format version, the algorithm or
   the key ID;
+- the disclosure of the length of a context, of a fingerprint usage or of a
+  value to fingerprint, to an attacker who can measure the time that the library
+  takes;
 - a compromised application process.
 
 The threat model of [`fingerprints`](../fingerprints/spec.md#4-threat-model)
@@ -60,10 +63,11 @@ None.
 - NFR-5: No input causes a panic, whatever its content or length.
 - NFR-6: Encryption, decryption, authentication checks, the derivation of
   subkeys and key IDs, key encoding, key decoding and the computation of
-  fingerprints take a time independent of the secret values, other than the
-  length of a plaintext or of a value to fingerprint. This assumes a processor
-  that multiplies in constant time. It does not cover checking that a decrypted
-  plaintext is valid text.
+  fingerprints take a time independent of the secret values, and of the content
+  of contexts and fingerprint usages. That time MAY depend on the length of a
+  plaintext, of a value to fingerprint, of a context and of a fingerprint usage.
+  This assumes a processor that multiplies in constant time. It does not cover
+  checking that a decrypted plaintext is valid text.
 
 ## 7. Quality requirements
 
